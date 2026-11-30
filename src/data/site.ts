@@ -8,7 +8,7 @@ export const site = {
   first: 'Akshat',
   title: 'Akshat Kacodia — CS & AI student at NSUT, Software Engineer',
   description:
-    'Personal website of Akshat Kacodia, a Computer Science & AI student at NSUT, Delhi. I build Android apps, ML systems and software people actually use: Campus Sphere (500+ downloads), the IEEE NSUT App, FarmAssist, BreakHis and more.',
+    'Personal website of Akshat Kacodia, a Computer Science & AI student at NSUT, Delhi. I build Android apps, ML systems and software people actually use: Campus Sphere (1,000+ downloads), the IEEE NSUT App, FarmAssist, BreakHis and more.',
   role: 'Android Developer · AI/ML Engineer · Builder',
   location: 'Delhi, India',
   school: 'NSUT',
@@ -27,7 +27,7 @@ export const site = {
 
 /** Proof strip. Only true numbers. */
 export const metrics = [
-  { value: '500+', label: 'App downloads', note: 'Campus Sphere', href: '/work/campus-sphere' },
+  { value: '1,000+', label: 'App downloads', note: 'Campus Sphere', href: '/work/campus-sphere' },
   { value: '300+', label: 'IEEE members', note: 'IEEE NSUT App', href: '/work/ieee-nsut-app' },
   { value: '500+', label: 'LeetCode problems', note: 'Problem solving', href: 'https://leetcode.com/u/Akshat_kacodia/' },
   { value: '6+', label: 'Major projects', note: 'Mobile · AI/ML · Systems', href: '#work' },
@@ -38,6 +38,7 @@ export const nav = [
   { id: 'work', label: 'Work', href: '/#work' },
   { id: 'stack', label: 'Stack', href: '/#stack' },
   { id: 'gallery', label: 'Gallery', href: '/#gallery' },
+  { id: 'learn', label: 'Learn', href: '/learn', badge: 'Free' },
   { id: 'contact', label: 'Contact', href: '/#contact' },
 ];
 
@@ -70,7 +71,7 @@ export const gallery: { title: string; caption: string; date?: string }[] = [
 export const journey = [
   { year: '2023', title: 'NSUT', lines: ['B.Tech · Computer Science & AI'], tag: 'Education' },
   { year: '2024', title: 'IEEE NSUT', lines: ['Vice Chairperson', 'Leadership · Engineering · Community'], tag: 'Leadership' },
-  { year: '2024', title: 'Campus Sphere', lines: ['Built and launched', '500+ downloads'], tag: 'Product', href: '/work/campus-sphere' },
+  { year: '2024', title: 'Campus Sphere', lines: ['Built and launched', '1,000+ downloads'], tag: 'Product', href: '/work/campus-sphere' },
   { year: '2024', title: 'IEEE NSUT App', lines: ['Cross-platform app', 'Used by 300+ members'], tag: 'Product', href: '/work/ieee-nsut-app' },
   { year: '2025', title: 'AI / Research', lines: ['FarmAssist', 'BreakHis', 'Waste Segregation', 'RAG Research IDE'], tag: 'Research' },
   { year: '2026', title: 'Building', lines: ['Final year at NSUT', 'Open to internships and new projects'], tag: 'Now', now: true },

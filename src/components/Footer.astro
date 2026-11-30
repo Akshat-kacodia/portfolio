@@ -1,15 +1,47 @@
 ---
 import { site } from '../data/site';
+import Icon from './ui/Icon.astro';
+const cols = [
+  { h: 'Portfolio', links: [['About', '/#about'], ['Work', '/#work'], ['Tech stack', '/#stack'], ['Gallery', '/#gallery'], ['Contact', '/#contact']] },
+  { h: 'Learn', links: [['Git & GitHub roadmap', '/learn/git'], ['Git playground', '/learn/git/playground'], ['Git cheat sheet', '/learn/git/cheatsheet'], ['Fox Playback Academy', '/learn/fox'], ['Streaming glossary', '/learn/fox/glossary']] },
+  { h: 'Elsewhere', links: [['GitHub', site.github], ['LinkedIn', site.linkedin], ['LeetCode', site.leetcode], ['Résumé', site.resume]] },
+];
 ---
 <footer class="footer">
-  <div class="container footer__row">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <p class="footer__name">{site.name}</p>
+      <p>Android, AI/ML and the occasional free course. Built in Delhi with Astro.</p>
+      <ul class="footer__social">
+        <li><a href={site.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" size={17} /></a></li>
+        <li><a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" size={17} /></a></li>
+        <li><a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" size={17} /></a></li>
+      </ul>
+    </div>
+    {cols.map((c) => (
+      <nav class="footer__col" aria-label={c.h}>
+        <h2>{c.h}</h2>
+        <ul>{c.links.map(([t, h]) => <li><a href={h} target={h.startsWith('http') || h.endsWith('.pdf') ? '_blank' : undefined} rel={h.startsWith('http') ? 'noopener' : undefined}>{t}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container footer__bottom">
     <span>© {new Date().getFullYear()} {site.name}</span>
-    <a href="#top" class="footer__top">Back to top ↑</a>
+    <a href="#top">Back to top ↑</a>
   </div>
 </footer>
 <style>
-  .footer { border-top: 1px solid var(--line); }
-  .footer__row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 2rem; padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom, 0px)); font-size: .82rem; color: var(--ink-3); }
-  .footer__top { transition: color var(--t-fast); }
-  .footer__top:hover { color: var(--lime); }
+  .footer { border-top: 1px solid var(--line); background: linear-gradient(180deg, #000, #050505); }
+  .footer__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 2rem; padding-block: 3.5rem 2.5rem; }
+  .footer__name { color: var(--ink); font-weight: 700; font-size: 1.1rem; margin-bottom: .5rem; }
+  .footer__brand p:not(.footer__name) { max-width: 30ch; font-size: .92rem; }
+  .footer__social { display: flex; gap: .45rem; margin-top: 1.2rem; }
+  .footer__social a { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); transition: color var(--t-fast), border-color var(--t-fast); }
+  .footer__social a:hover { color: var(--green); border-color: var(--green); }
+  .footer__col h2 { font-size: .85rem; color: var(--ink); margin-bottom: .9rem; }
+  .footer__col ul { display: grid; gap: .55rem; font-size: .9rem; }
+  .footer__col a:hover { color: var(--green); }
+  .footer__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding-block: 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: .82rem; color: var(--ink-3); }
+  .footer__bottom a:hover { color: var(--green); }
+  @media (max-width: 820px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer__brand { grid-column: 1 / -1; } }
 </style>

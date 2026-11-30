@@ -5,12 +5,17 @@ interface Props { active?: string }
 const { active = '' } = Astro.props;
 ---
 <header class="nav" data-nav>
-  <div class="container nav__row">
-    <a class="nav__name" href="/#top" aria-label="Akshat Kacodia — back to top">{site.name}<span class="dot" aria-hidden="true"></span></a>
-    <nav class="nav__links" aria-label="Primary">
-      {nav.map((n) => <a href={n.href} data-nav-link={n.id} aria-current={n.id === active ? 'true' : undefined}>{n.label}</a>)}
+  <div class="nav__row">
+    <a class="nav__brand" href="/" aria-label={`${site.name}, home`}>
+      <svg class="nav__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0e0e0e" stroke="#2a2a2a"/><circle cx="11" cy="10" r="2.6" fill="#00f15e"/><circle cx="11" cy="22" r="2.6" fill="#00f15e"/><circle cx="22" cy="13" r="2.6" fill="#fff"/><path d="M11 12.6v6.8M22 15.6c0 4-5.5 3.4-10 5.4" stroke="#00f15e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span class="nav__name">{site.name}<small>Software Engineer</small></span>
+    </a>
+    <nav class="nav__pill" aria-label="Primary">
+      {nav.map((n) => (
+        <a href={n.href} data-nav-link={n.id} aria-current={n.id === active ? 'true' : undefined}>{n.label}{n.badge && <span class="nav__badge">{n.badge}</span>}</a>
+      ))}
     </nav>
-    <a class="nav__cv" href={site.resume} target="_blank" rel="noopener">Résumé <Icon name="arrow-up-right" size={14} /></a>
+    <a class="btn btn--sm nav__cv" href={site.resume} target="_blank" rel="noopener">Résumé <Icon name="arrow-up-right" size={14} /></a>
     <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
       <Icon name="menu" size={22} /><span class="sr-only">Open menu</span>
     </button>
@@ -18,51 +23,43 @@ const { active = '' } = Astro.props;
 </header>
 
 <div class="menu" id="menu" data-menu hidden>
-  <div class="container menu__top">
-    <span class="nav__name">{site.name}<span class="dot" aria-hidden="true"></span></span>
+  <div class="menu__top">
+    <span class="nav__name">{site.name}</span>
     <button type="button" class="menu__close" data-menu-close><Icon name="close" size={22} /><span class="sr-only">Close menu</span></button>
   </div>
-  <nav class="container menu__links" aria-label="Mobile">
-    {nav.map((n) => <a href={n.href} data-menu-link>{n.label}</a>)}
+  <nav class="menu__links" aria-label="Mobile">
+    {nav.map((n) => <a href={n.href} data-menu-link>{n.label}{n.badge && <span class="nav__badge">{n.badge}</span>}</a>)}
     <a href={site.resume} target="_blank" rel="noopener" data-menu-link>Résumé ↗</a>
   </nav>
-  <div class="container menu__foot">
-    <span class="meta">{site.school} · {site.location}</span>
-    <a href={`mailto:${site.email}`} class="menu__mail">{site.email}</a>
-  </div>
+  <p class="menu__foot"><a href={`mailto:${site.email}`}>{site.email}</a></p>
 </div>
 
 <style>
-  .nav { position: sticky; top: 0; z-index: 50; padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid transparent; transition: background var(--t), border-color var(--t); }
-  .nav.is-scrolled { background: rgba(11, 12, 11, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: var(--line); }
-  .nav__row { display: flex; align-items: center; gap: 2rem; height: 4.5rem; transition: height var(--t); }
-  .nav.is-scrolled .nav__row { height: 3.75rem; }
-  .nav__name { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; margin-right: auto; }
-  .nav__links { display: flex; gap: 2rem; font-size: .9rem; }
-  .nav__links a { color: var(--ink-3); padding-block: .6rem; position: relative; transition: color var(--t-fast); }
-  .nav__links a:hover { color: var(--ink); }
-  .nav__links a[aria-current="true"] { color: var(--lime); }
-  .nav__cv { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; border: 1px solid var(--line-2); border-radius: var(--r); padding: .5rem .85rem; transition: border-color var(--t-fast), color var(--t-fast); }
-  .nav__cv:hover { border-color: var(--lime); color: var(--lime); }
-  .nav__burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; margin-right: -10px; }
-  @media (max-width: 860px) {
-    .nav__links, .nav__cv { display: none; }
-    .nav__burger { display: inline-flex; }
-    .nav__name { font-size: .88rem; }
-  }
-  .menu { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; flex-direction: column; padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
+  .nav { position: sticky; top: 0; z-index: 60; padding: .9rem var(--gutter) 0; pointer-events: none; }
+  .nav__row { max-width: calc(var(--max) + 2rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; pointer-events: auto; }
+  .nav__brand { display: inline-flex; align-items: center; gap: .65rem; padding: .3rem .5rem .3rem .3rem; border-radius: 14px; transition: background var(--t); }
+  .nav.is-scrolled .nav__brand { background: rgba(10, 10, 10, .7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .nav__mark { width: 34px; height: 34px; }
+  .nav__name { display: grid; color: var(--ink); font-weight: 700; font-size: .95rem; letter-spacing: -.01em; line-height: 1.1; }
+  .nav__name small { font-weight: 500; font-size: .68rem; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .nav__pill { display: flex; align-items: center; gap: .15rem; padding: .3rem; border-radius: 999px; background: rgba(16, 16, 16, .72); border: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -18px rgba(0, 0, 0, .9); }
+  .nav__pill a { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .95rem; border-radius: 999px; font-size: .88rem; color: var(--ink-2); transition: color var(--t-fast), background var(--t-fast); }
+  .nav__pill a:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+  .nav__pill a[aria-current="true"] { color: var(--ink); background: rgba(255, 255, 255, .08); }
+  .nav__badge { font-size: .62rem; font-weight: 700; padding: .12rem .4rem; border-radius: 99px; background: var(--green); color: #000; letter-spacing: .02em; }
+  .nav__burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(16, 16, 16, .8); border: 1px solid rgba(255, 255, 255, .08); color: var(--ink); }
+  @media (max-width: 980px) { .nav__pill { display: none; } .nav__burger { display: inline-flex; } .nav__cv { display: none; } }
+  .menu { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; flex-direction: column; padding: 1rem var(--gutter) 2rem; }
   .menu[hidden] { display: none; }
-  .menu__top { display: flex; justify-content: space-between; align-items: center; height: 4.5rem; }
-  .menu__close { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; margin-right: -10px; }
-  .menu__links { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .2rem; }
-  .menu__links a { font-size: clamp(2.2rem, 10vw, 3.2rem); font-weight: 600; letter-spacing: -.035em; padding-block: .25rem; }
-  .menu__links a:hover, .menu__links a:focus-visible { color: var(--lime); }
-  .menu__foot { display: flex; flex-direction: column; gap: .4rem; padding-block: 1.5rem 2rem; }
-  .menu__mail { color: var(--ink-2); }
+  .menu__top { display: flex; justify-content: space-between; align-items: center; height: 3.5rem; }
+  .menu__close { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+  .menu__links { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .3rem; }
+  .menu__links a { display: inline-flex; align-items: center; gap: .6rem; font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; color: var(--ink); }
+  .menu__links a:hover, .menu__links a:focus-visible { color: var(--green); }
+  .menu__foot { color: var(--ink-3); }
   @media (prefers-reduced-motion: no-preference) {
-    .menu:not([hidden]) .menu__links a { animation: menuIn .55s var(--ease) both; }
-    .menu__links a:nth-child(2) { animation-delay: .04s !important; } .menu__links a:nth-child(3) { animation-delay: .08s !important; }
-    .menu__links a:nth-child(4) { animation-delay: .12s !important; } .menu__links a:nth-child(5) { animation-delay: .16s !important; } .menu__links a:nth-child(6) { animation-delay: .2s !important; }
-    @keyframes menuIn { from { transform: translateY(18px); opacity: 0; } }
+    .menu:not([hidden]) .menu__links a { animation: menuIn .5s var(--ease) both; }
+    .menu__links a:nth-child(2) { animation-delay: .04s !important; } .menu__links a:nth-child(3) { animation-delay: .08s !important; } .menu__links a:nth-child(4) { animation-delay: .12s !important; } .menu__links a:nth-child(5) { animation-delay: .16s !important; } .menu__links a:nth-child(6) { animation-delay: .2s !important; } .menu__links a:nth-child(7) { animation-delay: .24s !important; }
+    @keyframes menuIn { from { transform: translateY(16px); opacity: 0; } }
   }
 </style>

@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { chapters, topicsOf, STAGES } from '../../../lib/git-course';
+import { byId } from '../../../scripts/git/challenges.js';
+import '../../../styles/academy.css';
+
+export async function getStaticPaths() {
+  const all = await chapters();
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null, all } }));
+}
+const { entry, prev, next, all } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const topics = topicsOf(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const topicKeys = topics.map((t) => t.key);
+const practice = d.practice.map((id) => byId[id]).filter(Boolean);
+const num = String(d.order).padStart(2, '0');
+const hasOs = (entry.body || '').includes('data-os-tabs');
+---
+<Base title={`${d.title}: Git & GitHub Academy | Akshat Kacodia`} description={`${d.tagline} Chapter ${d.order} of a free, interactive Git and GitHub course.`} active="learn">
+  <div class="container ls" data-lesson={entry.id} data-keys={JSON.stringify(topicKeys)}>
+    <aside class="ls__side" id="ls-side" aria-label="Chapters">
+      <div class="ls__sidehead">
+        <h2>Chapters</h2>
+        <button type="button" class="ls__toggle" data-side-toggle aria-expanded="true" aria-controls="ls-chapters" aria-label="Hide chapter list" title="Hide chapter list">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+        </button>
+      </div>
+      <span class="ls__rail" aria-hidden="true">Chapters</span>
+      <ol id="ls-chapters">
+        {all.map((c) => (
+          <li><a href={`/learn/git/${c.id}`} data-side={c.id} aria-current={c.id === entry.id ? 'page' : undefined}><span>{c.data.order}</span>{c.data.title}</a></li>
+        ))}
+      </ol>
+      <div class="ls__play"><a class="btn btn--sm" href="/learn/git/playground"><Icon name="terminal" size={14} /> Playground</a></div>
+    </aside>
+    <script is:inline>try { if (localStorage.getItem('git-academy:side') === 'closed') document.currentScript.parentElement.classList.add('is-collapsed'); } catch (e) {}</script>
+
+    <article>
+      <div class="ls__mobile">
+        <label class="sr-only" for="ch-select">Jump to chapter</label>
+        <select id="ch-select" data-jump>
+          {all.map((c) => <option value={`/learn/git/${c.id}`} selected={c.id === entry.id}>{c.data.order}. {c.data.title}</option>)}
+        </select>
+      </div>
+      <header class="ls__head">
+        <nav class="ls__crumbs" aria-label="Breadcrumb"><a href="/learn/git">Roadmap</a><span aria-hidden="true">/</span><span>Chapter {num}</span></nav>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.tagline}</p>
+        <div class="rm__meta">
+          <span class={`pill ${d.track === 'GitHub' ? 'pill--github' : 'pill--git'}`}>{d.track}</span>
+          <span class="pill">Level {d.stage} · {STAGES[d.stage].name}</span>
+          <span class="pill">{d.minutes} min read</span>
+          <span class="pill">{topics.length} topics</span>
+        </div>
+        {(
+          <div class="os-pick" role="group" aria-label="Show commands for">
+            <span>Show commands for</span>
+            <button type="button" data-os-set="windows" aria-pressed="false">Windows</button>
+            <button type="button" data-os-set="mac" aria-pressed="false">macOS</button>
+            <button type="button" data-os-set="linux" aria-pressed="false">Linux</button>
+            <small>{hasOs ? 'Setup steps, file commands and terminal examples switch to your system. Git commands are the same everywhere.' : 'Terminal examples and demos switch to your system. Git commands are the same everywhere.'}</small>
+          </div>
+        )}
+      </header>
+
+      <div class="prose" data-prose>
+        <Content />
+      </div>
+
+      {practice.length > 0 && (
+        <section class="ls__practice" aria-labelledby="pr-title">
+          <h2 id="pr-title">Practise This Chapter</h2>
+          <div class="ls__pgrid">
+            {practice.map((c) => (
+              <a class="pcard" href={`/learn/git/playground?c=${c.id}`} data-challenge={c.id}><span>Challenge</span><b>{c.title}</b><small>{c.goal}</small></a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {d.quiz.length > 0 && (
+        <section class="quiz card" aria-labelledby="qz-title" data-quiz={JSON.stringify(d.quiz)}>
+          <div class="quiz__head">
+            <div class="quiz__title">
+              <h2 id="qz-title">Check Yourself</h2>
+              <p data-quiz-intro>{d.quiz.length} quick questions on this chapter. About a minute.</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" data-quiz-open aria-expanded="false" aria-controls="qz-body">Take the quiz</button>
+          </div>
+          <div class="quiz__body" id="qz-body" data-quiz-body hidden>
+            <div class="quiz__qs" data-qs></div>
+            <div class="quiz__foot">
+              <span class="quiz__score" data-score aria-live="polite"></span>
+              <span class="quiz__actions">
+                <button type="button" class="btn btn--sm" data-quiz-retake hidden>Try again</button>
+                <button type="button" class="btn btn--sm" data-quiz-close>Hide quiz</button>
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div class="ls__complete">
+        <p>Read everything? Mark the chapter as done and its topics light up on the roadmap.</p>
+        <button type="button" class="btn" data-complete aria-pressed="false"><Icon name="check" size={16} /> <span>Mark chapter complete</span></button>
+      </div>
+
+      <nav class="ls__nav" aria-label="Chapter navigation">
+        {prev && <a href={`/learn/git/${prev.id}`}><small>Previous chapter</small><b>{prev.data.title}</b></a>}
+        {next ? <a href={`/learn/git/${next.id}`}><small>Next chapter</small><b>{next.data.title}</b></a> : <a href="/learn/git/playground"><small>You made it</small><b>Practise in the playground</b></a>}
+      </nav>
+    </article>
+
+    <aside class="ls__toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        {toc.map((h) => {
+          const key = `${entry.id}#${h.slug}`;
+          const isTopic = topicKeys.includes(key);
+          const opt = d.optional.includes(h.text);
+          return <li class:list={{ 'is-opt': opt }}>{isTopic && <button type="button" class="tick" data-tick={key} aria-pressed="false" aria-label={`Mark "${h.text}" as learned`}></button>}<a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>;
+        })}
+      </ol>
+      <div class="ls__meter"><span data-meter-text>0 of {topics.length} learned</span><div class="bar" data-meter><i></i></div></div>
+    </aside>
+  </div>
+
+  <script>
+    import { initLesson } from '../../../scripts/git/lesson.js';
+    import { initOs } from '../../../scripts/git/os.js';
+    initOs();
+    initLesson();
+  </script>
+</Base>

@@ -1,0 +1,60 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { glossary } from '../../../data/fox-glossary';
+import { foxChapters, BASE } from '../../../lib/fox-course';
+import { slug as slugify } from 'github-slugger';
+import '../../../styles/academy.css';
+import '../../../styles/fox.css';
+
+const chs = await foxChapters();
+const titleOf = Object.fromEntries(chs.map((c) => [c.id, `Ch. ${c.data.order} · ${c.data.title}`]));
+const missing = glossary.filter((g) => !titleOf[g.ch]).map((g) => g.t);
+if (missing.length) throw new Error(`Glossary terms point at unknown chapters: ${missing.join(', ')}`);
+const terms = [...glossary].sort((a, b) => a.t.localeCompare(b.t, 'en', { sensitivity: 'base' }));
+const letters = [...new Set(terms.map((g) => g.t[0].toUpperCase()))];
+---
+<Base title="Streaming Glossary: Fox Playback Academy | Akshat Kacodia" description={`${terms.length} streaming, Media3 and ad-tech terms in plain English (ABR, CMAF, SCTE-35, PSSH, EBVS…), each linked to the chapter that explains it.`} active="learn">
+  <section class="cs-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container cs-hero__in">
+      <div class="cs-hero__copy">
+        <a class="cs-back" href={BASE}><Icon name="arrow-left" size={14} /> Fox Playback Academy</a>
+        <h1 class="h1">Streaming Glossary</h1>
+        <p class="lead">{terms.length} terms you'll hear in your first weeks on a video team, in plain English, each linked to the chapter that explains it properly.</p>
+      </div>
+    </div>
+  </section>
+  <section class="container cs-wrap">
+    <div class="cs-bar">
+      <label class="rm-search"><span class="sr-only">Search the glossary</span><Icon name="search" size={16} /><input type="search" placeholder="Search terms, e.g. live, DRM, ads" data-gl-search autocomplete="off" /></label>
+      <span class="fx-hint" data-gl-count>{terms.length} terms</span>
+    </div>
+    <nav class="cs-jump" aria-label="Jump to letter">{letters.map((l) => <a href={`#gl-${l}`}>{l}</a>)}</nav>
+    <div class="gl-list" data-gl>
+      {terms.map((g, i) => {
+        const first = i === 0 || terms[i - 1].t[0].toUpperCase() !== g.t[0].toUpperCase();
+        return (
+          <article class="gl-item" id={first ? `gl-${g.t[0].toUpperCase()}` : `term-${slugify(g.t)}`} data-text={`${g.t} ${g.full ?? ''} ${g.d}`.toLowerCase()}>
+            <h3>{g.t}{g.full && <small>{g.full}</small>}</h3>
+            <p>{g.d}</p>
+            <a href={`${BASE}/${g.ch}`}>{titleOf[g.ch]} →</a>
+          </article>
+        );
+      })}
+    </div>
+    <p class="cs-none" data-gl-none>No terms match.</p>
+  </section>
+  <script>
+    const input = document.querySelector<HTMLInputElement>('[data-gl-search]')!;
+    const items = [...document.querySelectorAll<HTMLElement>('.gl-item')];
+    const count = document.querySelector('[data-gl-count]')!;
+    const none = document.querySelector('[data-gl-none]')!;
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase(); let n = 0;
+      items.forEach((el) => { const on = !q || (el.dataset.text || '').includes(q); el.hidden = !on; if (on) n++; });
+      count.textContent = q ? `${n} of ${items.length} terms` : `${items.length} terms`;
+      none.classList.toggle('is-on', n === 0);
+    });
+  </script>
+</Base>

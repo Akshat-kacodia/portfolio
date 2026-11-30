@@ -1,0 +1,131 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { foxChapters, foxTopicsOf, STAGES, BASE } from '../../../lib/fox-course';
+import '../../../styles/academy.css';
+import '../../../styles/fox.css';
+
+export async function getStaticPaths() {
+  const all = await foxChapters();
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null, all } }));
+}
+const { entry, prev, next, all } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const topics = foxTopicsOf(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const topicKeys = topics.map((t) => t.key);
+const num = String(d.order).padStart(2, '0');
+const trackPill: Record<string, string> = { 'Course': 'pill--course', 'Beyond the course': 'pill--beyond', 'Course + beyond': 'pill--mix', 'Fox': 'pill--fox' };
+const KIND: Record<string, string> = { guide: 'Official guide', spec: 'Spec / standard', fox: 'Fox / Tubi source', vendor: 'Vendor docs', tool: 'Tool', video: 'Talk / video' };
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+---
+<Base title={`${d.title}: Fox Playback Academy | Akshat Kacodia`} description={`${d.tagline} Chapter ${d.order} of a Media3/ExoPlayer streaming guide built around Fox's player work.`} active="learn">
+  <div class="container ls" data-fox-lesson={entry.id} data-keys={JSON.stringify(topicKeys)}>
+    <aside class="ls__side" aria-label="Chapters">
+      <div class="ls__sidehead">
+        <h2>Chapters</h2>
+        <button type="button" class="ls__toggle" data-side-toggle aria-expanded="true" aria-controls="fx-chapters" aria-label="Hide chapter list" title="Hide chapter list">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+        </button>
+      </div>
+      <span class="ls__rail" aria-hidden="true">Chapters</span>
+      <ol id="fx-chapters">
+        {all.map((c) => (
+          <li><a href={`${BASE}/${c.id}`} data-side={c.id} aria-current={c.id === entry.id ? 'page' : undefined}><span>{c.data.order}</span>{c.data.title}</a></li>
+        ))}
+      </ol>
+      <div class="ls__play"><a class="btn btn--sm" href={`${BASE}/glossary`}><Icon name="book" size={14} /> Glossary</a></div>
+    </aside>
+    <script is:inline>try { if (localStorage.getItem('fox-academy:side') === 'closed') document.currentScript.parentElement.classList.add('is-collapsed'); } catch (e) {}</script>
+
+    <article>
+      <div class="ls__mobile">
+        <label class="sr-only" for="fx-select">Jump to chapter</label>
+        <select id="fx-select" data-jump>
+          {all.map((c) => <option value={`${BASE}/${c.id}`} selected={c.id === entry.id}>{c.data.order}. {c.data.title}</option>)}
+        </select>
+      </div>
+      <header class="ls__head">
+        <nav class="ls__crumbs" aria-label="Breadcrumb"><a href="/learn">Learn</a><span aria-hidden="true">/</span><a href={BASE}>Fox Playback Academy</a><span aria-hidden="true">/</span><span>Chapter {num}</span></nav>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.tagline}</p>
+        <div class="rm__meta">
+          <span class={`pill ${trackPill[d.track]}`}>{d.track}</span>
+          <span class="pill">Level {d.stage} · {STAGES[d.stage].name}</span>
+          <span class="pill">{d.minutes} min</span>
+          <span class="pill">{topics.length} topics</span>
+          {d.sources.length > 0 && <a class="pill" href="#sources">{d.sources.length} sources ↓</a>}
+        </div>
+      </header>
+
+      <div class="prose" data-prose>
+        <Content />
+      </div>
+
+      {d.sources.length > 0 && (
+        <section class="fx-src" id="sources" aria-labelledby="src-title">
+          <h2 id="src-title">Where This Came From</h2>
+          <p>Everything you need from these pages is already in this chapter: you don't have to open them to learn the material. They're listed so you can verify a fact or check for API changes after Media3 1.11. Where the course's Media3 1.5.1 code differs from today's API, this chapter follows today's API.</p>
+          <div class="fx-src__grid">
+            {d.sources.map((s) => (
+              <a href={s.u} target="_blank" rel="noopener" data-k={s.k}><span>{KIND[s.k]}</span><b>{s.t}</b><small>{host(s.u)}</small></a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {d.quiz.length > 0 && (
+        <section class="quiz card" aria-labelledby="qz-title" data-quiz={JSON.stringify(d.quiz)}>
+          <div class="quiz__head">
+            <div class="quiz__title">
+              <h2 id="qz-title">Check Yourself</h2>
+              <p data-quiz-intro>{d.quiz.length} questions on this chapter. The kind of thing a Fox player engineer will expect you to know.</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" data-quiz-open aria-expanded="false" aria-controls="qz-body">Take the quiz</button>
+          </div>
+          <div class="quiz__body" id="qz-body" data-quiz-body hidden>
+            <div class="quiz__qs" data-qs></div>
+            <div class="quiz__foot">
+              <span class="quiz__score" data-score aria-live="polite"></span>
+              <span class="quiz__actions">
+                <button type="button" class="btn btn--sm" data-quiz-retake hidden>Try again</button>
+                <button type="button" class="btn btn--sm" data-quiz-close>Hide quiz</button>
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div class="ls__complete">
+        <p>Understood everything? Mark the chapter as done and its topics light up on the roadmap.</p>
+        <button type="button" class="btn" data-complete aria-pressed="false"><Icon name="check" size={16} /> <span>Mark chapter complete</span></button>
+      </div>
+
+      <nav class="ls__nav" aria-label="Chapter navigation">
+        {prev && <a href={`${BASE}/${prev.id}`}><small>Previous chapter</small><b>{prev.data.title}</b></a>}
+        {next ? <a href={`${BASE}/${next.id}`}><small>Next chapter</small><b>{next.data.title}</b></a> : <a href={`${BASE}/glossary`}><small>You made it</small><b>Keep the glossary handy</b></a>}
+      </nav>
+    </article>
+
+    <aside class="ls__toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        {toc.map((h) => {
+          const key = `${entry.id}#${h.slug}`;
+          const isTopic = topicKeys.includes(key);
+          const opt = d.optional.includes(h.text);
+          return <li class:list={{ 'is-opt': opt }}>{isTopic && <button type="button" class="tick" data-tick={key} aria-pressed="false" aria-label={`Mark "${h.text}" as learned`}></button>}<a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>;
+        })}
+        {d.sources.length > 0 && <li><a href="#sources" data-toc="sources">Sources</a></li>}
+      </ol>
+      <div class="ls__meter"><span data-meter-text>0 of {topics.length} learned</span><div class="bar" data-meter><i></i></div></div>
+    </aside>
+  </div>
+
+  <script>
+    import { initFoxLesson } from '../../../scripts/fox/lesson.js';
+    initFoxLesson();
+  </script>
+</Base>

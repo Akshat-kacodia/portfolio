@@ -1,0 +1,96 @@
+---
+// Printable cheat sheet (A4). Also the source of /git-cheatsheet.pdf.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import { sections, recipes, OS_NAMES } from '../../../data/cheatsheet';
+const osKeys = ['windows', 'mac', 'linux'] as const;
+const short = { windows: 'Win', mac: 'Mac', linux: 'Linux' };
+// merge macOS and Linux when they're the same command, to save space on paper
+const variants = (os: { windows: string | null; mac: string | null; linux: string | null }) =>
+  os.mac === os.linux ? [{ label: 'Win', name: OS_NAMES.windows, cmd: os.windows }, { label: 'Mac/Linux', name: 'macOS or Linux', cmd: os.mac }]
+    : osKeys.map((k) => ({ label: short[k], name: OS_NAMES[k], cmd: os[k] }));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Git Cheat Sheet: Print</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    @page { size: A4; margin: 11mm 10mm 12mm; }
+    :root { --ink: #111; --ink-2: #555; --line: #e3e3e3; --green: #00a844; --code-bg: #f4f6f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 8.2pt/1.3 'Geist Variable', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bar { position: sticky; top: 0; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px; background: #111; color: #fff; font: 13px/1.4 'Geist Variable', sans-serif; }
+    .bar button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 0; background: #00f15e; color: #000; cursor: pointer; }
+    .bar a { color: #bbb; }
+    .page { max-width: 190mm; margin: 0 auto; padding: 6mm 0; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 2.5mm; margin-bottom: 3mm; }
+    h1 { font-size: 18pt; margin: 0; letter-spacing: -.02em; }
+    header p { margin: 0; color: var(--ink-2); text-align: right; font-size: 7.6pt; }
+    .key { display: flex; gap: 10px; margin: 0 0 3mm; color: var(--ink-2); font-size: 7.4pt; }
+    .tag { font: 600 6.2pt/1 'Geist Variable', sans-serif; padding: .5mm 1.2mm; border-radius: 3px; background: #e8f0ff; color: #2456b5; white-space: nowrap; }
+    .cols { columns: 2; column-gap: 6mm; }
+    section { margin: 0 0 2.6mm; }
+    .recipe { break-inside: avoid; }
+    h2, .note { break-after: avoid; }
+    h2 { font-size: 9.6pt; margin: 0 0 1mm; padding-bottom: .8mm; border-bottom: 1.2px solid var(--green); display: flex; justify-content: space-between; align-items: baseline; }
+    h2 small { font-weight: 400; color: var(--ink-2); font-size: 7pt; }
+    .row { display: flex; flex-wrap: wrap; column-gap: 2mm; row-gap: .3mm; align-items: baseline; padding: .7mm 0; border-bottom: .5px solid var(--line); break-inside: avoid; }
+    code { font: 7.5pt/1.35 'Geist Mono Variable', ui-monospace, monospace; background: var(--code-bg); padding: .3mm 1mm; border-radius: 2px; word-break: break-word; }
+    .what { color: var(--ink-2); font-size: 7.2pt; flex: 1 1 32mm; }
+    .row > div:first-child { flex: 0 1 auto; max-width: 100%; }
+    .row:has(.v) > div:first-child { flex-basis: 100%; }
+    .note { margin: 0 0 .6mm; color: #9a6a00; font-size: 7pt; }
+    .v { display: grid; grid-template-columns: 13mm 1fr; align-items: start; gap: 1mm; margin-top: .4mm; }
+    .v:first-child { margin-top: 0; }
+    .none { color: #999; font-style: italic; font-size: 7.2pt; }
+    .recipes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-bottom: 3.5mm; }
+    .recipe h2 { font-size: 9pt; }
+    .recipe ol { margin: 0; padding-left: 4mm; }
+    .recipe li { margin: .7mm 0; }
+    .recipe li span { display: block; color: var(--ink-2); font-size: 7.2pt; }
+    footer { margin-top: 3mm; padding-top: 2mm; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 7pt; display: flex; justify-content: space-between; }
+    @media print { .bar { display: none; } .page { padding: 0; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="bar"><span>Printable cheat sheet</span><button type="button" onclick="print()">Print / Save as PDF</button><a href="/learn/git/cheatsheet">Back to the web version</a></div>
+  <main class="page">
+    <header>
+      <h1>Git &amp; GitHub Cheat Sheet</h1>
+      <p>Commands for Windows (PowerShell), macOS and Linux<br />From the free Git &amp; GitHub Academy by Akshat Kacodia</p>
+    </header>
+    <p class="key"><span><b>Git commands are identical on every system.</b> Rows with system labels differ.</span><span><span class="tag">Win</span> PowerShell · <span class="tag">Mac/Linux</span> Terminal (bash/zsh)</span></p>
+
+    <div class="recipes">
+      {recipes.map((r) => (
+        <section class="recipe">
+          <h2>{r.title}</h2>
+          <ol>{r.steps.map(([c, w]) => <li><code>{c}</code><span>{w}</span></li>)}</ol>
+        </section>
+      ))}
+    </div>
+
+    <div class="cols">
+      {sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>{s.note && <p class="note">{s.note}</p>}
+          {s.rows.map((r) => (
+            <div class="row">
+              {r.cmd && <div><code>{r.cmd}</code></div>}
+              {r.os && <div>{variants(r.os).map((v) => (
+                <div class="v"><span class="tag">{v.label}</span>{v.cmd ? <span><code>{v.cmd}</code></span> : <span class="none">Not needed on {v.name}</span>}</div>
+              ))}</div>}
+              <div class="what">{r.what}</div>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+    <footer><span>Git &amp; GitHub Academy · by Akshat Kacodia</span><span>Free and open to everyone</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { CHALLENGES, SCENARIOS } from '../../../scripts/git/challenges.js';
+import { chapters } from '../../../lib/git-course';
+import '../../../styles/academy.css';
+
+const chs = await chapters();
+const chTitle = Object.fromEntries(chs.map((c) => [c.id, `${c.data.order}. ${c.data.title}`]));
+const chOrder = Object.fromEntries(chs.map((c) => [c.id, c.data.order]));
+const groups: { id: string; title: string; items: typeof CHALLENGES }[] = [];
+for (const c of [...CHALLENGES].sort((a, b) => (chOrder[a.chapter] ?? 99) - (chOrder[b.chapter] ?? 99))) {
+  let g = groups.find((x) => x.id === c.chapter);
+  if (!g) { g = { id: c.chapter, title: chTitle[c.chapter] || c.chapter, items: [] }; groups.push(g); }
+  g.items.push(c);
+}
+const quick = ['git status', 'git log --oneline --graph --all', 'git branch', 'git diff', 'ls', 'help'];
+---
+<Base title="Git Playground: Practise Git in Your Browser | Akshat Kacodia" description="A Git simulator in your browser. Type real commands, watch the commit graph redraw, and solve auto-checked challenges from your first commit to the reflog." active="learn" bare>
+  <div class="pg" data-pg>
+    <div class="pg__side">
+      <div class="pg__tabs" role="tablist" aria-label="Playground mode">
+        <button type="button" role="tab" aria-selected="true" data-tab="challenges">Challenges</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="free">Free play</button>
+      </div>
+
+      <section class="pg__panel" data-goal-panel>
+        <header><span class="pg__status" data-status><i></i><span>Not solved yet</span></span><span data-step></span></header>
+        <div class="pg__goal">
+          <h2 data-goal-title>Pick a challenge</h2>
+          <p data-goal-text>Choose one from the list below. The repository is set up for you, and the challenge checks itself after every command.</p>
+          <details data-hint-box><summary>Show a hint</summary><p data-hint></p></details>
+          <details data-sol-box><summary>Show the solution</summary><ol data-sol></ol></details>
+          <div class="pg__row">
+            <button type="button" class="btn btn--sm" data-restart><Icon name="reset" size={14} /> Restart</button>
+            <button type="button" class="btn btn--sm btn--primary" data-next hidden>Next challenge <Icon name="arrow" size={14} /></button>
+            <a class="btn btn--sm" href="#" data-lesson-link hidden><Icon name="book" size={14} /> Lesson</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="pg__panel" style="flex:1" data-list-panel>
+        <header><span>All challenges</span><span data-solved-count>0/{CHALLENGES.length} solved</span></header>
+        <div class="pg__list">
+          {groups.map((g) => (
+            <>
+              <h3>{g.title}</h3>
+              {g.items.map((c) => <button type="button" class="pg__item" data-ch={c.id}><i aria-hidden="true"></i>{c.title}</button>)}
+            </>
+          ))}
+        </div>
+      </section>
+
+      <section class="pg__panel" style="flex:1" data-free-panel hidden>
+        <header><span>Starting point</span></header>
+        <div class="pg__goal">
+          <p>Pick a ready-made repository, or start from an empty folder. Anything goes: nothing here can break.</p>
+          <div class="pg__scen" data-scenarios>
+            {Object.entries(SCENARIOS).map(([id, s]) => <button type="button" data-s={id} aria-pressed="false">{s.title}</button>)}
+          </div>
+          <p data-scen-intro style="color:var(--ink-3);font-size:.86rem"></p>
+          <div class="pg__row"><button type="button" class="btn btn--sm" data-teammate hidden><Icon name="users2" size={14} /> Simulate a teammate's push</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pg__main">
+      <div class="pg__scen">
+        <a class="btn btn--sm" href="/learn/git"><Icon name="arrow-left" size={14} /> Roadmap</a>
+        <span class="sp"></span>
+        <div class="pg__os" role="group" aria-label="Practise on">
+          <button type="button" data-os-set="windows" aria-pressed="false" title="Windows · PowerShell">Windows</button>
+          <button type="button" data-os-set="mac" aria-pressed="false" title="macOS · zsh">macOS</button>
+          <button type="button" data-os-set="linux" aria-pressed="false" title="Linux · bash">Linux</button>
+        </div>
+        <button type="button" class="btn btn--sm" data-reset><Icon name="reset" size={14} /> Reset</button>
+      </div>
+      <div data-term style="display:flex;flex:1;min-height:0"></div>
+      <div class="pg__quick" aria-label="Quick commands">
+        {quick.map((q) => <button type="button" data-quick={q}>{q}</button>)}
+      </div>
+    </div>
+
+    <div class="pg__viz">
+      <section class="pg__panel">
+        <header><span>Commit graph</span><span style="font-weight:400;color:var(--ink-3)">Updates after every command</span></header>
+        <div class="pg__graph" data-graph></div>
+        <div class="pg__remote" data-remote><p>Simulated GitHub (origin)</p><ul data-remote-list></ul></div>
+      </section>
+      <section class="pg__panel pg__files"><div data-files></div></section>
+    </div>
+  </div>
+
+  <div class="toast" data-toast role="status" aria-live="polite">
+    <span class="ico"><Icon name="check" size={18} /></span>
+    <p><span data-toast-title>Challenge solved</span><small data-toast-sub></small></p>
+    <button type="button" class="btn btn--sm btn--primary" data-toast-next>Next</button>
+  </div>
+
+  <script type="application/json" id="pg-data" set:html={JSON.stringify({ order: groups.flatMap((g) => g.items.map((c) => c.id)) })} />
+  <script>
+    import { initPlayground } from '../../../scripts/git/playground.js';
+    initPlayground();
+  </script>
+</Base>

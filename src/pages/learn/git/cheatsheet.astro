@@ -1,0 +1,147 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { sections, recipes, OS_NAMES, type Row } from '../../../data/cheatsheet';
+import '../../../styles/academy.css';
+
+const osKeys = ['windows', 'mac', 'linux'] as const;
+const rowText = (r: Row) => [r.cmd ?? '', ...(r.os ? osKeys.map((k) => r.os![k] ?? '') : []), r.what].join(' ').toLowerCase();
+const total = sections.reduce((n, s) => n + s.rows.length, 0);
+const differ = sections.reduce((n, s) => n + s.rows.filter((r) => r.os).length, 0);
+---
+<Base title="Git Cheat Sheet for Windows, macOS and Linux | Akshat Kacodia" description="A searchable Git and GitHub cheat sheet with commands for Windows, macOS and Linux, copy buttons, everyday recipes and a free PDF download." active="learn">
+  <section class="cs-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container cs-hero__in">
+      <div class="cs-hero__copy">
+        <a class="cs-back" href="/learn/git"><Icon name="arrow-left" size={14} /> Roadmap</a>
+        <h1 class="h1">Git Cheat Sheet</h1>
+        <p class="lead">{total} commands you'll actually use, with a one-line explanation each. Git commands are the same on every system; the {differ} that differ show the right version for yours.</p>
+      </div>
+      <div class="cs-dl card">
+        <p class="cs-dl__t"><Icon name="download" size={16} /> Take it with you</p>
+        <a class="btn btn--primary" href="/git-cheatsheet.pdf" download="git-cheatsheet.pdf"><Icon name="file" size={16} /> Download PDF</a>
+        <p class="cs-dl__fine">A4, 2 pages, commands for all three systems.</p>
+        <div class="cs-dl__row">
+          <button type="button" class="btn btn--sm" data-dl-md><Icon name="download" size={14} /> <span>Markdown for <span data-os-name>your system</span></span></button>
+          <a class="btn btn--sm" href="/learn/git/cheatsheet-print" target="_blank" rel="noopener"><Icon name="file" size={14} /> Print</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container cs-wrap">
+    <div class="cs-bar" role="toolbar" aria-label="Cheat sheet controls">
+      <label class="rm-search"><span class="sr-only">Search commands</span><Icon name="search" size={16} /><input type="search" placeholder="Search: undo, branch, ssh…" data-cs-search autocomplete="off" /></label>
+      <div class="cs-os" role="group" aria-label="Show commands for">
+        {osKeys.map((k) => <button type="button" data-cs-os={k} aria-pressed="false">{OS_NAMES[k]}</button>)}
+        <button type="button" data-cs-os="all" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <nav class="cs-jump" aria-label="Sections">
+      <a href="#recipes">Recipes</a>
+      {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+    </nav>
+
+    <div class="cs" data-cs data-show="mac">
+      <section id="recipes" class="cs-recipes" data-cs-sec>
+        {recipes.map((r) => (
+          <article class="cs-recipe card">
+            <h2>{r.title}</h2>
+            <ol>
+              {r.steps.map(([cmd, what]) => (
+                <li class="cs-row" data-cs-row data-text={`${cmd} ${what}`.toLowerCase()}>
+                  <div class="cmd"><code>{cmd}</code><button type="button" class="copy" data-copy-cmd={cmd}>Copy</button></div>
+                  <p>{what}</p>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </section>
+
+      <div class="cs-grid">
+        {sections.map((s) => (
+          <section class="cs-sec card" id={s.id} data-cs-sec>
+            <header>
+              <h2>{s.title}</h2>
+              <a href={`/learn/git/${s.lesson}`}>Lesson <Icon name="arrow" size={12} /></a>
+            </header>
+            {s.note && <p class="cs-note">{s.note}</p>}
+            {s.rows.map((r) => (
+              <div class:list={['cs-row', { 'cs-row--os': r.os }]} data-cs-row data-text={rowText(r)}>
+                {r.cmd && <div class="cmd"><code>{r.cmd}</code><button type="button" class="copy" data-copy-cmd={r.cmd}>Copy</button></div>}
+                {r.os && osKeys.map((k) => (
+                  <div class="cs-v" data-v={k}>
+                    <span class="cs-v__os">{OS_NAMES[k]}</span>
+                    {r.os![k]
+                      ? <div class="cmd"><code>{r.os![k]}</code><button type="button" class="copy" data-copy-cmd={r.os![k]}>Copy</button></div>
+                      : <div class="cmd cmd--none"><span>Not needed on {OS_NAMES[k]}</span></div>}
+                  </div>
+                ))}
+                <p>{r.os && <span class="cs-diff" title="This command differs between Windows, macOS and Linux">Differs by system</span>}{r.what}</p>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+      <p class="cs-none" data-cs-none>Nothing matches. Try a shorter word.</p>
+    </div>
+  </section>
+
+  <script type="application/json" id="cs-data" set:html={JSON.stringify({ sections, recipes }).replace(/</g, '\\u003c')} />
+  <script>
+    import { copy } from '../../../scripts/git/roadmap.js';
+    import { getOs, setOs } from '../../../scripts/git/os.js';
+    const D = JSON.parse(document.getElementById('cs-data').textContent);
+    const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux', all: 'all systems' };
+    const cs = document.querySelector('[data-cs]');
+    let view = getOs();
+
+    const paint = () => {
+      cs.dataset.show = view;
+      document.querySelectorAll('[data-cs-os]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.csOs === view)));
+      document.querySelectorAll('[data-os-name]').forEach((e) => { e.textContent = NAMES[view]; });
+    };
+    document.querySelectorAll('[data-cs-os]').forEach((b) => b.addEventListener('click', () => {
+      view = b.dataset.csOs; if (view !== 'all') setOs(view); paint();
+    }));
+    paint();
+
+    document.querySelectorAll('[data-copy-cmd]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copyCmd, b)));
+
+    const input = document.querySelector('[data-cs-search]');
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase(); let any = false;
+      document.querySelectorAll('[data-cs-sec]').forEach((sec) => {
+        let n = 0; const titleHit = !!q && [...sec.querySelectorAll('h2')].some((h) => h.textContent.toLowerCase().includes(q));
+        sec.querySelectorAll('[data-cs-row]').forEach((r) => { const hit = !q || titleHit || r.dataset.text.includes(q); r.classList.toggle('is-hidden', !hit); if (hit) n++; });
+        sec.querySelectorAll('.cs-recipe').forEach((rc) => rc.classList.toggle('is-hidden', !rc.querySelector('[data-cs-row]:not(.is-hidden)')));
+        sec.classList.toggle('is-hidden', n === 0); if (n) any = true;
+      });
+      document.querySelector('[data-cs-none]').classList.toggle('is-on', !any);
+    });
+
+    // Markdown download for the chosen system
+    document.querySelector('[data-dl-md]').addEventListener('click', () => {
+      const keys = view === 'all' ? ['windows', 'mac', 'linux'] : [view];
+      const tick = (s) => '`' + s.replace(/\|/g, '\\|') + '`';
+      const lines = [`# Git Cheat Sheet (${NAMES[view]})`, '', 'From the free Git & GitHub course at ' + location.origin + '/learn/git', ''];
+      lines.push('## Recipes', '');
+      for (const r of D.recipes) { lines.push(`### ${r.title}`, ''); r.steps.forEach(([c, w], i) => lines.push(`${i + 1}. ${tick(c)}: ${w}`)); lines.push(''); }
+      for (const s of D.sections) {
+        lines.push(`## ${s.title}`, ''); if (s.note) lines.push(`_${s.note}_`, '');
+        lines.push('| Command | What it does |', '|---|---|');
+        for (const r of s.rows) {
+          if (r.cmd) lines.push(`| ${tick(r.cmd)} | ${r.what} |`);
+          else keys.forEach((k) => lines.push(`| ${r.os[k] ? tick(r.os[k]) : '(not needed)'}${keys.length > 1 ? ` (${NAMES[k]})` : ''} | ${r.what} |`));
+        }
+        lines.push('');
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `git-cheatsheet-${view}.md`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  </script>
+</Base>

@@ -2,37 +2,44 @@
 import { site } from '../data/site';
 import Icon from './ui/Icon.astro';
 const rows = [
-  { k: 'Email', v: site.email, href: `mailto:${site.email}`, icon: 'mail' as const, ext: false },
-  { k: 'LinkedIn', v: site.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: site.linkedin, icon: 'linkedin' as const, ext: true },
-  { k: 'GitHub', v: site.github.replace(/^https?:\/\/(www\.)?/, ''), href: site.github, icon: 'github' as const, ext: true },
-  { k: 'LeetCode', v: site.leetcode.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), href: site.leetcode, icon: 'code' as const, ext: true },
-  { k: 'Résumé', v: 'PDF', href: site.resume, icon: 'file' as const, ext: true },
+  { k: 'LinkedIn', href: site.linkedin, icon: 'linkedin' as const },
+  { k: 'GitHub', href: site.github, icon: 'github' as const },
+  { k: 'LeetCode', href: site.leetcode, icon: 'code' as const },
+  { k: 'Résumé', href: site.resume, icon: 'file' as const },
 ];
 ---
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="container">
-    <div data-reveal>
-      <p class="meta">Contact</p>
-      <h2 class="contact__title" id="contact-title">Have an idea?<br /><span class="lime">Let’s build it.</span></h2>
-      <p class="contact__lede">I’m open to internships, interesting projects and conversations about either. Email is the fastest way to reach me: <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+    <div class="card contact__card" data-reveal>
+      <div class="glow contact__glow" aria-hidden="true"></div>
+      <div class="dots" aria-hidden="true"></div>
+      <div class="contact__in">
+        <span class="tag">Contact</span>
+        <h2 class="h2" id="contact-title">Have An Idea? Let’s Build It.</h2>
+        <ul class="checks contact__list">
+          <li><span>Open to <b>internships</b> and full-time roles in Android and AI/ML</span></li>
+          <li><span>Happy to <b>collaborate</b> on apps, research and student projects</span></li>
+          <li><span>Email is the fastest way to reach me</span></li>
+        </ul>
+        <div class="contact__cta">
+          <a class="btn btn--primary" href={`mailto:${site.email}`}><Icon name="mail" size={16} /> {site.email}</a>
+          <button type="button" class="btn" data-copy={site.email}><Icon name="copy" size={15} /><span data-copy-label>Copy email</span></button>
+        </div>
+        <ul class="contact__icons" aria-label="Elsewhere">
+          {rows.map((r) => <li><a href={r.href} target="_blank" rel="noopener" aria-label={r.k} title={r.k}><Icon name={r.icon} size={19} /></a></li>)}
+        </ul>
+      </div>
     </div>
-    <ul class="contact__icons" aria-label="Contact links" data-reveal data-delay="1">
-      {rows.map((r) => (
-        <li><a href={r.href} target={r.ext ? '_blank' : undefined} rel={r.ext ? 'noopener' : undefined} aria-label={r.k} title={r.k}><Icon name={r.icon} size={20} /></a></li>
-      ))}
-      <li><button type="button" class="contact__copy" data-copy={site.email}><Icon name="copy" size={15} /><span data-copy-label>Copy email</span></button></li>
-    </ul>
   </div>
 </section>
 <style>
-  .contact { border-top: 1px solid var(--line); }
-  .contact__title { margin-top: 1rem; font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4.4rem); font-weight: 600; letter-spacing: -.05em; line-height: 1; }
-  .contact__lede { margin-top: 1.4rem; color: var(--ink-2); max-width: 52ch; }
-  .contact__mail { color: var(--ink); border-bottom: 1px solid var(--line-2); transition: color var(--t-fast), border-color var(--t-fast); word-break: break-all; }
-  .contact__mail:hover { color: var(--lime); border-color: var(--lime); }
-  .contact__icons { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-  .contact__icons a { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); border-radius: 50%; color: var(--ink-2); transition: color var(--t-fast), border-color var(--t-fast), transform var(--t) var(--ease); }
-  .contact__icons a:hover { color: var(--lime); border-color: var(--lime); transform: translateY(-2px); }
-  .contact__copy { margin-left: .4rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--line-2); border-radius: 999px; font-size: .88rem; color: var(--ink-2); transition: border-color var(--t-fast), color var(--t-fast); }
-  .contact__copy:hover { border-color: var(--lime); color: var(--lime); }
+  .contact__card { position: relative; overflow: hidden; padding: clamp(2rem, 1.5rem + 4vw, 5rem) clamp(1.25rem, 1rem + 3vw, 4rem); border-color: rgba(0, 241, 94, .2); }
+  .contact__glow { width: 640px; height: 420px; left: 50%; bottom: -260px; translate: -50% 0; opacity: .6; }
+  .contact__in { position: relative; display: grid; justify-items: center; text-align: center; gap: 1.3rem; }
+  .contact__list { text-align: left; margin-top: .4rem; }
+  .contact__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: .5rem; }
+  .contact__cta .btn--primary { text-transform: none; letter-spacing: 0; }
+  .contact__icons { display: flex; gap: .5rem; }
+  .contact__icons a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-2); color: var(--ink-2); background: rgba(0, 0, 0, .4); transition: color var(--t-fast), border-color var(--t-fast), transform var(--t) var(--ease); }
+  .contact__icons a:hover { color: var(--green); border-color: var(--green); transform: translateY(-2px); }
 </style>

@@ -1,6 +1,6 @@
 # Akshat Kacodia — personal website
 
-Built with [Astro](https://astro.build). Static HTML, a few KB of hand-written JS, self-hosted fonts (Geist, Geist Mono, Caveat).
+Built with [Astro](https://astro.build). Static HTML, a few KB of hand-written JS, self-hosted fonts (Geist, Geist Mono). Includes a free, interactive Git & GitHub Academy at `/learn/git` and the Fox Playback Academy (Media3/ExoPlayer, streaming, ads, DRM, Android TV) at `/learn/fox`. `/learn` links both.
 
 ## Run
 
@@ -31,13 +31,73 @@ Slugs: `campus-sphere`, `ieee-nsut-app`, `farmassist`, `breakhis`, `waste-segreg
 
 ```
 src/
-  data/site.ts          name, links, journey, toolkit
-  data/projects.ts      projects + case-study writing
-  lib/assets.ts         finds real photos/screenshots in /public at build time
-  layouts/Base.astro    SEO, nav, footer, shared JS; `profile` prop = sticky profile card (home)
-  pages/index.astro     Hero · Selected work · Experience & journey · Toolkit · Contact
-  pages/work/[slug].astro  case study per project
-  components/           Navbar ProfileCard Hero Work Journey Toolkit Contact Footer
-  components/ui/        Button Icon Shot AssetSlot
-  styles/global.css     tokens: colour, type scale, spacing, motion
+  data/site.ts              name, links, nav, toolkit
+  data/projects.ts          projects + case-study writing
+  lib/assets.ts             finds real photos/screenshots in /public at build time
+  lib/git-course.ts         chapters, topics, summaries and commands for the roadmap
+  layouts/Base.astro        SEO, nav, footer, shared JS (`bare` hides the footer)
+  pages/index.astro         Hero · Paths · Work · About · Toolkit · Gallery · Contact
+  pages/work/[slug].astro   case study per project
+  pages/learn/index.astro   Learn hub linking both academies
+  pages/learn/git/          the Academy
+    index.astro             roadmap: levels, chapter hubs with topic branches, filters, search, topic drawer
+    [slug].astro            one lesson per chapter: live demos, ticks, quiz, practice
+    playground.astro        Git simulator with 23 auto-checked challenges
+    cheatsheet.astro        searchable cheat sheet (Windows / macOS / Linux), Markdown download
+    cheatsheet-print.astro  A4 print version; source of public/git-cheatsheet.pdf
+  content/git/*.md          the 19 chapters (frontmatter: stage, topics, optional, practice, quiz)
+  data/git-summaries.ts     one-line topic summaries for the roadmap drawer
+  scripts/git/
+    engine.js               in-browser Git simulator (commits, branches, merge, rebase, stash, remotes…)
+    ui.js                   terminal, commit-graph and files views
+    challenges.js           scenarios and challenges with their checks
+    roadmap.js lesson.js live.js playground.js demo.js progress.js os.js
+  styles/global.css         design tokens and shared pieces
+  styles/academy.css        Academy styles
+  content/fox/*.md          Fox Playback Academy: 18 chapters (frontmatter adds track + sources)
+  lib/fox-course.ts         Fox chapters, topics and drawer summaries
+  lib/diagram.mjs           ```dg code fences → inline SVG diagrams at build time
+  data/fox-glossary.ts      streaming glossary (/learn/fox/glossary)
+  pages/learn/fox/          index (roadmap), [slug] (lessons), glossary
+  scripts/fox/              progress, roadmap, lesson, widgets (simulators)
+  styles/fox.css            diagrams, widgets, callouts for the Fox academy
 ```
+
+## Writing lessons
+
+Each chapter is Markdown in `src/content/git/` (19 chapters in 4 levels). Frontmatter sets `stage` (level 1–4), `topics` (each must match a `## Heading` in the file) and `optional` (topics shown as dashed boxes on the roadmap). Roadmap drawer summaries live in `src/data/git-summaries.ts`.
+
+- Callouts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`
+- Per-OS instructions (the reader's system is detected and remembered):
+
+  ```html
+  <div class="os-tabs" data-os-tabs>
+  <div class="os-pane" data-os="windows">
+
+  Markdown for Windows…
+
+  </div>
+  <div class="os-pane" data-os="mac linux">
+
+  Markdown for macOS and Linux…
+
+  </div>
+  </div>
+  ```
+- Live demo: `<div class="git-live" data-steps="git status ;; git add ." data-setup="git init ;; …"></div>`
+- Practice link: `<p class="practice"><a href="/learn/git/playground?c=rebase" data-challenge="rebase"><span>Practice</span>Rebase a branch</a></p>`
+
+Cheat sheet commands live in `src/data/cheatsheet.ts`. After editing them, regenerate the PDF: run `npm run build && npm run preview`, open `/learn/git/cheatsheet-print` and use *Print → Save as PDF* (A4, margins: default, background graphics on), saving over `public/git-cheatsheet.pdf`.
+
+Progress (topics, chapters, challenges, quiz scores) is stored in the visitor's browser only.
+
+## Writing Fox Playback Academy lessons
+
+Chapters live in `src/content/fox/` (5 levels). Frontmatter: `stage` (1–5), `track` (`Course`, `Beyond the course`, `Course + beyond`, `Fox`), `topics` (each must match a `## Heading`), `optional`, `quiz`, and `sources` (`{ t, u, k }` with `k` = guide, spec, fox, vendor, tool or video). Topic summaries and "Key APIs" in the roadmap drawer are derived from the text.
+
+- Extra callouts: `> [!FOX]`, `> [!COURSE]`, `> [!DOCS]`. Evidence tags: `<span class="ev ev--c">Confirmed</span>` (also `ev--r` Reported, `ev--i` Inferred).
+- Diagrams: a ```` ```dg ```` fence (syntax documented at the top of `src/lib/diagram.mjs`): `canvas`, `box`, `zone`, `arrow`, `lane`/`msg` (sequence diagrams), `text`, `line`.
+- Step-through diagram: wrap a `dg` fence and an `<ol>` of `<li data-on="ids">` in `<div class="fx-steps" data-fx="steps">` (add `data-mode="build"` to reveal elements step by step).
+- Widgets (`src/scripts/fox/widgets.js`): `<div class="fx-box" data-fx="NAME"></div>` with NAME = states, sink, abr, memory, ads, live, retry, bitrate, gop. Annotated code: `<div class="fx-annot" data-fx="annot"><pre class="an"><span data-n="note">line</span>…</pre></div>`. Searchable table: wrap a Markdown table in `<div class="fx-filter" data-fx="filter">`. Saved checklist: wrap a list in `<div class="fx-check" data-fx="checklist" data-id="name">`.
+
+Fox progress is stored separately from Git progress (`fox-academy:v1` in localStorage).

@@ -1,0 +1,38 @@
+---
+// Learn hub: the two free academies on this site.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { chapters } from '../../lib/git-course';
+import { foxChapters } from '../../lib/fox-course';
+import '../../styles/academy.css';
+import '../../styles/fox.css';
+const git = await chapters();
+const fox = await foxChapters();
+---
+<Base title="Learn: Git & GitHub and Android Media Playback | Akshat Kacodia" description="Two free, interactive courses: Git & GitHub from zero, and the Fox Playback Academy on Media3 ExoPlayer, streaming, ads, DRM and Android TV." active="learn">
+  <section class="ac-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="container">
+      <header class="head" style="margin-bottom:2.5rem">
+        <span class="tag"><Icon name="book" size={14} /> Free · No sign-up · Progress saved in your browser</span>
+        <h1 class="h1">Learn</h1>
+        <p class="lead">Interactive guides I built while learning these myself. Pick a track.</p>
+      </header>
+      <div class="lh-grid">
+        <article class="card lh-card lh-card--fox" data-reveal>
+          <span class="tag tag--sky"><Icon name="play" size={14} /> {fox.length} chapters</span>
+          <h2>Fox Playback Academy</h2>
+          <p>Media3 ExoPlayer from the inside: codecs, HLS and DASH, player states, video surfaces, live and DVR, CSAI and SSAI ads, Widevine DRM, captions, MediaSession, Android TV and Fire TV, QoE, retries and performance, all mapped to how Fox streams to 15 million viewers.</p>
+          <a class="btn btn--primary" href="/learn/fox">Open the roadmap <Icon name="arrow" size={16} /></a>
+        </article>
+        <article class="card lh-card lh-card--git" data-reveal data-delay="1">
+          <span class="tag"><Icon name="git" size={14} /> {git.length} chapters</span>
+          <h2>Git &amp; GitHub Academy</h2>
+          <p>From your first commit to rebases, pull requests and Actions, with commands for Windows, macOS and Linux and a browser playground with auto-checked challenges.</p>
+          <a class="btn" href="/learn/git">Open the roadmap <Icon name="arrow" size={16} /></a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>

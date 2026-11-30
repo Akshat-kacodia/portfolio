@@ -1,71 +1,42 @@
 ---
-// "What I work with" — an index of tools, one row per area.
+// "What I work with" — one panel per area.
 import { toolkit } from '../data/site';
-const total = toolkit.reduce((n, g) => n + g.items.length, 0);
+import Icon from './ui/Icon.astro';
+const icons = ['code', 'device', 'spark', 'data', 'layers'] as const;
 ---
 <section id="stack" class="section stack" aria-labelledby="stack-title">
   <div class="container">
-    <header class="s__head" data-reveal>
-      <h2 class="h2" id="stack-title">What I work with</h2>
-      <p class="s__sub">The languages, frameworks and tools I use most.</p>
+    <header class="head" data-reveal>
+      <span class="tag">Tech stack</span>
+      <h2 class="h2" id="stack-title">The Tools I Reach For</h2>
+      <p class="lead">Kotlin and Compose for apps, PyTorch for models, Firebase and REST for data, and retrieval for AI that has to be right.</p>
     </header>
-
-    <ol class="s">
+    <ul class="tk">
       {toolkit.map((g, i) => (
-        <li class="s__row" data-reveal data-delay={String(i % 3)}>
-          <div class="s__meta">
-            <h3 class="s__group">{g.group}</h3>
-            <p class="s__note">{g.note}</p>
-          </div>
-          <ul class="s__items" aria-label={g.group}>
-            {g.items.map((it) => <li>{it}</li>)}
-          </ul>
-          <span class="s__count tnum" aria-hidden="true">{String(g.items.length).padStart(2, '0')}</span>
+        <li class:list={['card', 'tk__card', { 'tk__card--wide': i < 2 }]} data-reveal data-delay={String(i % 3)}>
+          <span class="tk__icon"><Icon name={icons[i % icons.length]} size={20} /></span>
+          <h3 class="tk__group">{g.group}</h3>
+          <p class="tk__note">{g.note}</p>
+          <ul class="tk__items" aria-label={g.group}>{g.items.map((it) => <li>{it}</li>)}</ul>
         </li>
       ))}
-    </ol>
-    <p class="s__foot meta" data-reveal><span class="tnum">{total}</span> tools · {toolkit.length} areas</p>
+    </ul>
   </div>
 </section>
 
 <style>
   .stack { border-top: 1px solid var(--line); }
-  .s__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
-  .s__sub { color: var(--ink-3); }
-
-  .s { border-top: 1px solid var(--line-2); }
-  .s__row {
-    display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 3rem; align-items: center; column-gap: clamp(1rem, 2.5vw, 2.5rem);
-    padding-block: clamp(1.4rem, 1rem + 1.2vw, 2.1rem); border-bottom: 1px solid var(--line); position: relative;
-  }
-  .s__row::before { content: ""; position: absolute; inset: -1px 0 -1px; border-top: 1px solid var(--lime); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); pointer-events: none; }
-  .s__row:hover::before { transform: scaleX(1); }
-
-  .s__row:hover .s__group { color: var(--lime); }
-  .s__group { transition: color var(--t-fast); }
-  .s__group { font-size: 1.05rem; font-weight: 600; letter-spacing: -.015em; }
-  .s__note { margin-top: .2rem; font-size: .85rem; color: var(--ink-3); }
-
-  .s__items { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 0; }
-  .s__items li {
-    font-family: var(--f-display); font-weight: 700; font-stretch: 80%; font-variation-settings: "wdth" 80;
-    text-transform: uppercase; font-size: clamp(1.4rem, 1rem + 1.25vw, 2.1rem); line-height: 1.05; letter-spacing: .005em;
-    color: var(--ink-2); transition: color var(--t-fast);
-  }
-  .s__items li:not(:last-child)::after { content: "/"; margin-inline: .5em; color: var(--line-2); font-weight: 400; }
-  .s__row:hover .s__items li { color: var(--ink); }
-  .s__items li:hover { color: var(--lime) !important; }
-
-  .s__count { justify-self: end; font-family: var(--f-mono); font-size: .72rem; color: var(--ink-3); }
-  .s__foot { margin-top: 1.25rem; text-align: right; }
-
-  @container main (max-width: 900px) {
-    .s__row { grid-template-columns: minmax(0, 1fr) 2.5rem; row-gap: .9rem; }
-    .s__count { grid-column: 2; grid-row: 1; }
-    .s__items { grid-column: 1 / -1; }
-  }
-  @container main (max-width: 520px) {
-    .s__items li { font-size: 1.35rem; }
-    .s__foot { text-align: left; }
-  }
+  .tk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+  .tk__card { grid-column: span 2; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; position: relative; overflow: hidden; transition: border-color var(--t); }
+  .tk__card--wide { grid-column: span 3; }
+  .tk__card::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 241, 94, .14), transparent); opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .tk__card:hover { border-color: rgba(0, 241, 94, .3); }
+  .tk__card:hover::after { opacity: 1; }
+  .tk__icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: var(--green-soft); color: var(--green); margin-bottom: .5rem; }
+  .tk__group { font-size: 1.15rem; letter-spacing: -.015em; }
+  .tk__note { font-size: .9rem; }
+  .tk__items { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+  .tk__items li { font-size: .84rem; font-weight: 500; color: var(--ink); padding: .4rem .75rem; border-radius: 9px; background: #151515; border: 1px solid var(--line-2); }
+  @container main (max-width: 900px) { .tk__card, .tk__card--wide { grid-column: span 3; } }
+  @container main (max-width: 600px) { .tk { grid-template-columns: minmax(0, 1fr); } .tk__card, .tk__card--wide { grid-column: auto; } }
 </style>

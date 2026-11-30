@@ -1,0 +1,194 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { foxChapters, foxTopicsOf, STAGES, BASE } from '../../../lib/fox-course';
+import '../../../styles/academy.css';
+import '../../../styles/fox.css';
+
+const chs = await foxChapters();
+const data = chs.map((c) => ({ c, topics: foxTopicsOf(c) }));
+const topicCount = data.reduce((n, d) => n + d.topics.length, 0);
+const coreCount = data.reduce((n, d) => n + d.topics.filter((t) => !t.optional).length, 0);
+const minutes = chs.reduce((n, c) => n + c.data.minutes, 0);
+const widgets = chs.reduce((n, c) => n + ((c.body || '').match(/data-fx="/g) || []).length, 0);
+const diagrams = chs.reduce((n, c) => n + ((c.body || '').match(/^```dg$/gm) || []).length, 0);
+const sources = new Set(chs.flatMap((c) => c.data.sources.map((s) => s.u))).size;
+const quizQs = chs.reduce((n, c) => n + c.data.quiz.length, 0);
+const stages = [1, 2, 3, 4, 5].map((s) => ({ n: s, ...STAGES[s], items: data.filter((d) => d.c.data.stage === s) }));
+const drawer = Object.fromEntries(data.flatMap(({ topics }) => topics.map((t) => [t.key, { t: t.title, c: t.chapter, ct: t.chapterTitle, n: t.chapterNum, s: t.summary, x: t.apis, o: t.optional, k: t.track }])));
+const order = data.flatMap(({ topics }) => topics.map((t) => t.key));
+const first = chs[0];
+const title = 'Fox Playback Academy: Media3, Streaming, Ads and DRM | Akshat Kacodia';
+const description = `An interactive guide to everything a Fox Android playback engineer works with: ${chs.length} chapters on Media3 ExoPlayer, HLS/DASH, live and DVR, SSAI and CSAI ads, Widevine DRM, Android TV and Fire TV, QoE and performance, with diagrams, simulators and quizzes.`;
+const PATH = [
+  ['Camera feeds into the FOX Tech Center, Tempe', 'contribution'],
+  ['AWS Elemental MediaLive encodes the bitrate ladder', 'encode'],
+  ['MediaPackage packages HLS/DASH; MediaTailor stitches ads', 'package + ads'],
+  ['Four CDNs deliver segments (CloudFront, Akamai…)', 'multi-CDN'],
+  ['The Fox player SDK on ExoPlayer plays it', 'your code'],
+  ['Beacons and QoE metrics flow back (~2M/s)', 'telemetry'],
+];
+---
+<Base title={title} description={description} active="learn">
+  <section class="ac-hero fx-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="container ac-hero__grid">
+      <div class="ac-hero__copy">
+        <span class="tag tag--sky"><Icon name="play" size={14} /> Fox Playback Academy · Android</span>
+        <h1 class="h1">Everything Behind the Fox Player, From Codec to Super Bowl</h1>
+        <p class="lead">A guided path through what Fox's Android playback engineers work with every day: Media3 ExoPlayer, HLS and DASH, live and DVR, server-side ads, Widevine DRM, Android TV and Fire TV, and keeping it all fast at 15 million concurrent streams.</p>
+        <div class="ac-hero__cta">
+          <a class="btn btn--primary" href={`${BASE}/${first.id}`}>Start chapter 1 <Icon name="arrow" size={16} /></a>
+          <a class="btn" href="#roadmap"><Icon name="map" size={16} /> See the roadmap</a>
+        </div>
+        <p class="ac-hero__fine">Built from the "Android Media Playback with Media3 ExoPlayer" course, Google's official Media3, Android TV and performance guides, Amazon, IAB and AWS docs, and Fox and Tubi's own engineering talks, with the content written in, so you don't need to read anything else. Progress is saved in this browser.</p>
+      </div>
+      <div class="fx-path card card--glass" aria-label="How a live Fox stream reaches an Android device">
+        <span class="tag tag--sky fx-path__cap" aria-hidden="true">The video path</span>
+        <ol>
+          {PATH.map(([t, k], i) => <li class:list={{ 'is-you': i === 4 }} style={`--i:${i}`}><b>{t}</b><small>{k}</small></li>)}
+        </ol>
+      </div>
+    </div>
+    <div class="container">
+      <div class="ac-resume" data-resume>
+        <div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div>
+        <p><span data-resume-text>Pick up where you left off</span><small data-resume-sub></small></p>
+        <a class="btn btn--primary btn--sm" href="#" data-resume-link>Continue <Icon name="arrow" size={14} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-label="Academy at a glance">
+    <div class="ac-stats" data-reveal>
+      <div><b>{chs.length}</b><span>Chapters in 5 levels · {coreCount} core topics</span></div>
+      <div><b>{diagrams}</b><span>Diagrams and flowcharts, many step-through</span></div>
+      <div><b>{widgets}</b><span>Simulators and interactive tools</span></div>
+      <div><b>{sources}</b><span>Official guides and primary sources distilled · {quizQs} quiz questions</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap" aria-labelledby="rm-title">
+    <div class="container">
+      <header class="head">
+        <span class="tag tag--sky"><Icon name="map" size={14} /> The roadmap</span>
+        <h2 class="h2" id="rm-title">Your Path to Fox's Player Team</h2>
+        <p class="lead">Go top to bottom. Blue chapters deepen what the course teaches, amber ones cover what it skips, green ones are about Fox itself. Click a chapter to open it, or a topic for a quick summary. (~{Math.round(minutes / 60)} hours of reading, plus the simulators.)</p>
+      </header>
+
+      <ul class="rm-legend" aria-label="Legend">
+        <li><span class="lg lg--ch"></span>Chapter: opens the lesson</li>
+        <li><span class="lg lg--t"></span>Topic: quick summary</li>
+        <li><span class="lg lg--opt"></span>Optional: skip on a first pass</li>
+        <li><span class="lg lg--done"></span>Done</li>
+      </ul>
+
+      <div class="rm-bar" role="toolbar" aria-label="Filter the roadmap">
+        <div class="rm-filters" data-filters>
+          <button type="button" aria-pressed="true" data-f="all">All</button>
+          <button type="button" aria-pressed="false" data-f="Course">From the course</button>
+          <button type="button" aria-pressed="false" data-f="Beyond the course">Beyond the course</button>
+          <button type="button" aria-pressed="false" data-f="Fox">Fox</button>
+          <button type="button" aria-pressed="false" data-opt>Hide optional</button>
+        </div>
+        <label class="rm-search">
+          <span class="sr-only">Search topics</span>
+          <Icon name="search" size={16} />
+          <input type="search" placeholder="Search, e.g. DRM, live edge, SSAI" data-search autocomplete="off" />
+        </label>
+        <div class="rm-meter"><div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div><span><b data-done-count>0</b> of {topicCount} topics</span></div>
+      </div>
+
+      <div class="rm" data-rm>
+        <div class="rm__spine" aria-hidden="true"><div class="rm__fill"></div><div class="rm__head"></div></div>
+        {stages.map((s) => (
+          <section class="rm__level" data-level={s.n} aria-labelledby={`lv-${s.n}`}>
+            <header class="rm__lvhead">
+              <span class="rm__lvnum">Level {s.n}</span>
+              <h3 id={`lv-${s.n}`}>{s.name}</h3>
+              <p>{s.note}</p>
+            </header>
+            {s.items.map(({ c, topics }) => {
+              const idx = topics.map((t, i) => ({ t, i }));
+              const left = idx.filter(({ i }) => i % 2 === 0);
+              const right = idx.filter(({ i }) => i % 2 === 1);
+              const chip = ({ t, i }: { t: typeof topics[number]; i: number }) => (
+                <button type="button" class:list={['tp', { 'tp--opt': t.optional }]} style={`--o:${i + 1}`} data-topic={t.key} data-title={t.title.toLowerCase()} data-opt={t.optional ? '' : undefined}>
+                  <i aria-hidden="true"></i><span>{t.title}</span>{t.optional && <em>optional</em>}
+                </button>
+              );
+              return (
+                <article class="rm__row" data-ch={c.id} data-track={c.data.track}>
+                  <svg class="rm__wires" aria-hidden="true"></svg>
+                  <div class="rm__side rm__side--l">{left.map(chip)}</div>
+                  <a class="rm__hub" href={`${BASE}/${c.id}`} data-hub>
+                    {c.data.order === 1 && <span class="rm__start">Start here</span>}
+                    <small><span>Chapter {c.data.order}</span><span>{c.data.minutes} min</span></small>
+                    <b>{c.data.title}</b>
+                    <span class={`pill ${{ 'Course': 'pill--course', 'Beyond the course': 'pill--beyond', 'Course + beyond': 'pill--mix', 'Fox': 'pill--fox' }[c.data.track]}`} style="justify-self:center">{c.data.track}</span>
+                    <span class="rm__hubfoot"><span class="bar" data-bar><i></i></span><span data-count-text>0/{topics.length}</span></span>
+                  </a>
+                  <div class="rm__side rm__side--r">{right.map(chip)}</div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
+        <p class="rm__empty" data-empty><span>No topics match. Try another word, or clear the filter.</span></p>
+        <div class="rm__finish"><span><Icon name="trophy" size={16} /> Done? Keep the <a href={`${BASE}/glossary`}>glossary</a> open on day one.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title" style="padding-top:0">
+    <div class="container">
+      <header class="head" data-reveal>
+        <span class="tag tag--sky"><Icon name="book" size={14} /> How to use it</span>
+        <h2 class="h2" id="how-title">Watch the Course, Then Go Deeper Here</h2>
+      </header>
+      <div class="ac-how">
+        <article class="card" data-reveal>
+          <span class="ico"><Icon name="play" size={20} /></span>
+          <h3>Watch a course section</h3>
+          <p>Each chapter says which part of the Udemy course it builds on. The course uses Media3 1.5.1; these chapters show where today's API (1.11) differs.</p>
+        </article>
+        <article class="card" data-reveal data-delay="1">
+          <span class="ico"><Icon name="layers" size={20} /></span>
+          <h3>Step through the diagrams</h3>
+          <p>Playback sequences, DRM flows and ad timelines play one step at a time. The simulators let you break things on purpose: drop the network, overflow the heap, fall off the live window.</p>
+        </article>
+        <article class="card" data-reveal data-delay="2">
+          <span class="ico"><Icon name="trophy" size={20} /></span>
+          <h3>Check yourself, everything in one place</h3>
+          <p>Every chapter ends with a quiz. The official Google, Amazon, IAB and Fox/Tubi pages behind it are listed for reference only; what you need from them is already in the chapter.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="drawer drawer--fox" data-drawer aria-hidden="true">
+    <div class="drawer__scrim" data-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+      <div class="drawer__top"><span class="drawer__crumb" data-dr-crumb></span><button type="button" class="drawer__x" data-close aria-label="Close"><Icon name="close" size={16} /></button></div>
+      <div class="drawer__body">
+        <span class="pill" data-dr-track></span>
+        <span class="pill" data-dr-opt hidden>Optional on a first pass</span>
+        <h3 id="dr-title" data-dr-title></h3>
+        <p class="drawer__sum" data-dr-sum></p>
+        <div data-dr-cmds-wrap><p class="drawer__label">Key APIs and terms</p><div class="cmds" data-dr-cmds></div></div>
+        <div class="drawer__actions">
+          <a class="btn btn--primary" href="#" data-dr-read><Icon name="book" size={16} /> Read this in the lesson</a>
+          <button type="button" class="btn drawer__done" data-dr-done aria-pressed="false"><Icon name="check" size={16} /> <span>Mark as learned</span></button>
+        </div>
+      </div>
+      <div class="drawer__nav"><button type="button" data-dr-prev><small>Previous</small><span></span></button><button type="button" data-dr-next><small>Next</small><span></span></button></div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="rm-data" set:html={JSON.stringify({ drawer, order, total: topicCount }).replace(/</g, '\\u003c')} />
+  <script>
+    import { initFoxRoadmap } from '../../../scripts/fox/roadmap.js';
+    initFoxRoadmap();
+  </script>
+</Base>

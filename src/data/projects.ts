@@ -78,12 +78,12 @@ export const projects: Project[] = [
     shots: 'phone',
     oneLiner: 'A campus utility app for NSUT students.',
     summary: 'A campus utility app for NSUT students with attendance, timetable, results, notices and more.',
-    metric: '500+ downloads',
+    metric: '1,000+ downloads',
     stack: ['Kotlin', 'Jetpack Compose', 'Firebase', 'Retrofit', 'Room', 'OkHttp'],
     facts: [
       { k: 'Platform', v: 'Android' },
       { k: 'Tech stack', v: 'Kotlin, Jetpack Compose, Firebase, Room, Retrofit, OkHttp' },
-      { k: 'Users', v: '500+ downloads' },
+      { k: 'Users', v: '1,000+ downloads' },
     ],
     links: { github: null, store: 'https://play.google.com/store/apps/details?id=com.akshatkacodia.campussphere' },
     overview:
@@ -99,7 +99,7 @@ export const projects: Project[] = [
       'Room for storing data locally on the device.',
     ],
     features: ['Attendance tracking', 'Timetable', 'Results & transcript', 'Notices, collected and organised', 'Academic calendar', 'Project listings', 'Search'],
-    outcome: 'Students started using it, and it has crossed 500 downloads.',
+    outcome: 'Students started using it, and it has crossed 1,000 downloads.',
   },
   {
     slug: 'ieee-nsut-app',

@@ -9,11 +9,10 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource/caveat": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
-    "astro": "^5.14.0"
-  }
+    "astro": "^5.14.0",
+    "github-slugger": "^2.0.0"
+  },
+  "description": "Personal website of Akshat Kacodia, with a free interactive Git & GitHub course."
 }

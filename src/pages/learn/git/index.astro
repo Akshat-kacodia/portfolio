@@ -1,0 +1,183 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { chapters, topicsOf, STAGES } from '../../../lib/git-course';
+import { CHALLENGES } from '../../../scripts/git/challenges.js';
+import { summaries, commands as cmdOverrides } from '../../../data/git-summaries';
+import '../../../styles/academy.css';
+
+const chs = await chapters();
+const data = chs.map((c) => ({ c, topics: topicsOf(c) }));
+const topicCount = data.reduce((n, d) => n + d.topics.length, 0);
+const coreCount = data.reduce((n, d) => n + d.topics.filter((t) => !t.optional).length, 0);
+const minutes = chs.reduce((n, c) => n + c.data.minutes, 0);
+const stages = [1, 2, 3, 4].map((s) => ({ n: s, ...STAGES[s], items: data.filter((d) => d.c.data.stage === s) }));
+// Data for the topic drawer, keyed by "chapter#anchor"
+const drawer = Object.fromEntries(data.flatMap(({ topics }) => topics.map((t) => [t.key, { t: t.title, c: t.chapter, ct: t.chapterTitle, n: t.chapterNum, s: summaries[t.key] ?? t.summary, x: cmdOverrides[t.key] ?? t.commands, o: t.optional, p: t.practice }])));
+const order = data.flatMap(({ topics }) => topics.map((t) => t.key));
+const title = 'Git & GitHub Roadmap: Learn Interactively | Akshat Kacodia';
+const description = `A free, beginner-friendly Git and GitHub course: a clickable roadmap of ${chs.length} chapters, short lessons for Windows, macOS and Linux with real terminal output, and a browser playground with auto-checked challenges.`;
+---
+<Base title={title} description={description} active="learn">
+  <section class="ac-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="container ac-hero__grid">
+      <div class="ac-hero__copy">
+        <span class="tag"><Icon name="spark" size={14} /> Free · No sign-up · Windows, macOS and Linux</span>
+        <h1 class="h1">Learn Git &amp; GitHub By Actually Using It</h1>
+        <p class="lead">Start from zero and go in order. Each lesson is short, shows the exact commands for your system, and lets you run them right on the page.</p>
+        <div class="ac-hero__cta">
+          <a class="btn btn--primary" href="/learn/git/what-is-git">Start lesson 1 <Icon name="arrow" size={16} /></a>
+          <a class="btn" href="#roadmap"><Icon name="map" size={16} /> See the roadmap</a>
+        </div>
+        <p class="ac-hero__fine">Your progress is saved in this browser. Nothing to install to practise.</p>
+      </div>
+      <div class="ac-demo card card--glass" aria-label="Animated demo: commands typed in a terminal and the commit graph they create">
+        <span class="tag ac-demo__cap" aria-hidden="true">Live simulator</span>
+        <div data-demo-term></div>
+        <div class="ac-demo__graph"><div data-demo-graph></div></div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="ac-resume" data-resume>
+        <div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div>
+        <p><span data-resume-text>Pick up where you left off</span><small data-resume-sub></small></p>
+        <a class="btn btn--primary btn--sm" href="#" data-resume-link>Continue <Icon name="arrow" size={14} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-label="Course at a glance">
+    <div class="ac-stats" data-reveal>
+      <div><b>{chs.length}</b><span>Short chapters in 4 levels</span></div>
+      <div><b>{coreCount}</b><span>Core topics (+{topicCount - coreCount} optional)</span></div>
+      <div><b>{CHALLENGES.length}</b><span>Auto-checked challenges</span></div>
+      <div><b>~{Math.round(minutes / 60)} hrs</b><span>To read everything</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap" aria-labelledby="rm-title">
+    <div class="container">
+      <header class="head">
+        <span class="tag"><Icon name="map" size={14} /> The roadmap</span>
+        <h2 class="h2" id="rm-title">Your Path Through Git &amp; GitHub</h2>
+        <p class="lead">New to Git? Start at Level 1 and go top to bottom. Click a chapter to open its lesson, or a topic for a quick summary.</p>
+      </header>
+
+      <ul class="rm-legend" aria-label="Legend">
+        <li><span class="lg lg--ch"></span>Chapter: opens the lesson</li>
+        <li><span class="lg lg--t"></span>Topic: quick summary</li>
+        <li><span class="lg lg--opt"></span>Optional: skip on a first pass</li>
+        <li><span class="lg lg--done"></span>Done</li>
+      </ul>
+
+      <div class="rm-bar" role="toolbar" aria-label="Filter the roadmap">
+        <div class="rm-filters" data-filters>
+          <button type="button" aria-pressed="true" data-f="all">All</button>
+          <button type="button" aria-pressed="false" data-f="Git">Git</button>
+          <button type="button" aria-pressed="false" data-f="GitHub">GitHub</button>
+          <button type="button" aria-pressed="false" data-opt>Hide optional</button>
+        </div>
+        <label class="rm-search">
+          <span class="sr-only">Search topics</span>
+          <Icon name="search" size={16} />
+          <input type="search" placeholder="Search, e.g. undo, conflict, ssh" data-search autocomplete="off" />
+        </label>
+        <div class="rm-meter"><div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div><span><b data-done-count>0</b> of {topicCount} topics</span></div>
+      </div>
+
+      <div class="rm" data-rm>
+        <div class="rm__spine" aria-hidden="true"><div class="rm__fill"></div><div class="rm__head"></div></div>
+        {stages.map((s) => (
+          <section class="rm__level" data-level={s.n} aria-labelledby={`lv-${s.n}`}>
+            <header class="rm__lvhead">
+              <span class="rm__lvnum">Level {s.n}</span>
+              <h3 id={`lv-${s.n}`}>{s.name}</h3>
+              <p>{s.note}</p>
+            </header>
+            {s.items.map(({ c, topics }) => {
+              const idx = topics.map((t, i) => ({ t, i }));
+              const left = idx.filter(({ i }) => i % 2 === 0);
+              const right = idx.filter(({ i }) => i % 2 === 1);
+              const chip = ({ t, i }: { t: typeof topics[number]; i: number }) => (
+                <button type="button" class:list={['tp', { 'tp--opt': t.optional }]} style={`--o:${i + 1}`} data-topic={t.key} data-title={t.title.toLowerCase()} data-opt={t.optional ? '' : undefined}>
+                  <i aria-hidden="true"></i><span>{t.title}</span>{t.optional && <em>optional</em>}
+                </button>
+              );
+              return (
+                <article class="rm__row" data-ch={c.id} data-track={c.data.track}>
+                  <svg class="rm__wires" aria-hidden="true"></svg>
+                  <div class="rm__side rm__side--l">{left.map(chip)}</div>
+                  <a class="rm__hub" href={`/learn/git/${c.id}`} data-hub>
+                    {c.data.order === 1 && <span class="rm__start">Start here</span>}
+                    <small><span>Chapter {c.data.order}</span><span>{c.data.minutes} min</span></small>
+                    <b>{c.data.title}</b>
+                    <span class="rm__hubfoot"><span class="bar" data-bar><i></i></span><span data-count-text>0/{topics.length}</span></span>
+                  </a>
+                  <div class="rm__side rm__side--r">{right.map(chip)}</div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
+        <p class="rm__empty" data-empty><span>No topics match. Try another word, or clear the filter.</span></p>
+        <div class="rm__finish"><span><Icon name="trophy" size={16} /> Finished? Keep your skills sharp in the <a href="/learn/git/playground">playground</a>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title" style="padding-top:0">
+    <div class="container">
+      <header class="head" data-reveal>
+        <span class="tag"><Icon name="book" size={14} /> How it works</span>
+        <h2 class="h2" id="how-title">Read It, Watch It Run, Then Do It</h2>
+      </header>
+      <div class="ac-how">
+        <article class="card" data-reveal>
+          <span class="ico"><Icon name="book" size={20} /></span>
+          <h3>Read a short lesson</h3>
+          <p>Only what you need, in plain English. Commands switch to Windows, macOS or Linux, and the output shown is what Git really prints.</p>
+        </article>
+        <article class="card" data-reveal data-delay="1">
+          <span class="ico"><Icon name="play" size={20} /></span>
+          <h3>Watch it run</h3>
+          <p>Live demos step through commands one at a time, so you see your files and the commit graph change after each one.</p>
+        </article>
+        <article class="card" data-reveal data-delay="2">
+          <span class="ico"><Icon name="trophy" size={20} /></span>
+          <h3>Practise in the playground</h3>
+          <p>{CHALLENGES.length} challenges, from your first commit to rescuing lost work. Each one checks itself after every command.</p>
+        </article>
+      </div>
+      <p style="text-align:center;margin-top:2.5rem"><a class="btn btn--primary" href="/learn/git/cheatsheet"><Icon name="file" size={16} /> Open the cheat sheet</a></p>
+    </div>
+  </section>
+
+  <div class="drawer" data-drawer aria-hidden="true">
+    <div class="drawer__scrim" data-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+      <div class="drawer__top"><span class="drawer__crumb" data-dr-crumb></span><button type="button" class="drawer__x" data-close aria-label="Close"><Icon name="close" size={16} /></button></div>
+      <div class="drawer__body">
+        <span class="pill" data-dr-opt hidden>Optional on a first pass</span>
+        <h3 id="dr-title" data-dr-title></h3>
+        <p class="drawer__sum" data-dr-sum></p>
+        <div data-dr-cmds-wrap><p class="drawer__label">Key commands</p><div class="cmds" data-dr-cmds></div></div>
+        <div class="drawer__actions">
+          <a class="btn btn--primary" href="#" data-dr-read><Icon name="book" size={16} /> Read this in the lesson</a>
+          <a class="btn" href="#" data-dr-play hidden><Icon name="terminal" size={16} /> Practise it in the playground</a>
+          <button type="button" class="btn drawer__done" data-dr-done aria-pressed="false"><Icon name="check" size={16} /> <span>Mark as learned</span></button>
+        </div>
+      </div>
+      <div class="drawer__nav"><button type="button" data-dr-prev><small>Previous</small><span></span></button><button type="button" data-dr-next><small>Next</small><span></span></button></div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="rm-data" set:html={JSON.stringify({ drawer, order, total: topicCount }).replace(/</g, '\\u003c')} />
+  <script>
+    import { initRoadmap } from '../../../scripts/git/roadmap.js';
+    import { initDemo } from '../../../scripts/git/demo.js';
+    initRoadmap();
+    initDemo(document.querySelector('[data-demo-term]'), document.querySelector('[data-demo-graph]'));
+  </script>
+</Base>
