@@ -4,7 +4,7 @@ tagline: "Read manifests like the player does, and watch ExoPlayer's ABR pick a 
 order: 3
 stage: 1
 track: Course + beyond
-minutes: 26
+minutes: 27
 topics:
   - "Progressive vs Adaptive"
   - "Reading an HLS Playlist"
@@ -54,6 +54,16 @@ sources:
 ---
 
 Fox's posting lists **HLS and DASH** next to ExoPlayer, and the Staff postings name **ABR algorithms** as a core skill <span class="ev ev--c">Confirmed</span>. This chapter is the one to know cold.
+
+> [!BASICS]
+> **The problem.** Your network speed keeps changing: strong Wi-Fi at home, weak 4G on a train. If a video came at one fixed quality, it would either look bad on fast connections or freeze on slow ones.
+>
+> **The solution: adaptive streaming.** The video is prepared at several qualities (say 360p, 720p, 1080p, 4K), and each version is chopped into small pieces of a few seconds. A text file called the **manifest** lists every version and every piece. The player reads the manifest, then picks the next piece's quality based on how fast the last pieces downloaded. If the network slows, the next piece comes from a lower quality; the picture gets softer but never stops.
+>
+> Analogy: a car with automatic gears. The road (network) changes, and the gearbox (the player's **ABR** logic) shifts up or down every few seconds so the engine never stalls.
+>
+> - **HLS** (from Apple) and **DASH** (an international standard) are the two ways of writing manifests and pieces. Fox uses both.
+> - A **segment** is one piece; a **rendition** is one quality version; the full set of renditions is the **ladder**.
 
 ## Progressive vs Adaptive
 ExoPlayer chooses a `MediaSource` from the URL or MIME type:

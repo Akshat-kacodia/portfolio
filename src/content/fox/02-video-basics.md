@@ -4,7 +4,7 @@ tagline: "Why video needs compression, how H.264, HEVC and AV1 squeeze it, and w
 order: 2
 stage: 1
 track: Course + beyond
-minutes: 22
+minutes: 27
 topics:
   - "Why Compression Is Everything"
   - "Spatial and Temporal Redundancy"
@@ -53,6 +53,17 @@ sources:
 
 The course spends its "Media Codec" and "Media Container" lectures here. This chapter keeps their figures and adds what a Fox playback engineer needs on top: HEVC and AV1, HDR, audio passthrough and capability checks.
 
+> [!BASICS]
+> **Why this chapter exists.** A video is just pictures shown quickly, usually 30 or 60 per second. Stored as-is, one second of HD video is hundreds of megabytes, far too much for any phone network. So video is **compressed**: like zipping a file, but cleverer, because it throws away detail your eye won't miss and only stores what changes from one picture to the next.
+>
+> Three ideas carry the whole chapter:
+>
+> - **Codec** = the compression method (the "language" the video is written in). H.264, HEVC, VP9 and AV1 are video codecs; AAC is the usual audio codec. Newer codecs make smaller files at the same quality but need newer hardware.
+> - **Container** = the box that holds the compressed video, audio and captions together with timing (MP4, MPEG-TS). Same codec, different box is common.
+> - **Decoder** = the chip (or software) on the device that unpacks the codec back into pictures. If the device has no decoder for a codec, that video can't play, which is why Fox always keeps an H.264 version.
+>
+> Analogy: the codec is the language a book is written in, the container is the book's binding, and the decoder is a reader who speaks that language.
+
 ## Why Compression Is Everything
 Raw video is enormous. One 1080p frame is 1920 × 1080 pixels × 3 bytes (RGB) ≈ 6.2 MB, and at 60 fps that's about **356 MB every second**. H.264 brings the same picture to roughly **1–2 MB/s**, a 200:1 reduction. Every streaming decision downstream (bitrate ladders, buffers, memory, CDN cost) assumes this compression.
 
@@ -67,6 +78,10 @@ Encoders throw away what you won't miss and describe the rest cleverly:
 - **Spatial redundancy** (within a frame): neighbouring pixels are similar. A blue sky is described as "this block is this shade of blue" instead of storing every pixel, the way JPEG works.
 - **Temporal redundancy** (across frames): most of a frame is the same as the last one. Store the *changes*, as motion vectors plus a small difference.
 
+<figure class="fx-fig"><img src="/learn/fox/img/redundancy.webp" alt="Ten consecutive frames from Tears of Steel: frames 2 to 7 show the same two people on a bridge, frames 8 to 10 a different robot scene" loading="lazy" decoding="async" /><figcaption><b>Frames 2–7 are nearly identical (temporal redundancy), and large areas inside each frame, like the sky and the railing, are one repeated texture (spatial redundancy).</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
+
+In plain words: an encoder is a very good note-taker. Instead of redrawing the whole scene 60 times a second, it writes "same as before, except the man's arm moved 4 pixels left". Only the scene cut at frame 8 needs a fresh, full description.
+
 Sports are hard for encoders: fast camera pans and crowd shots change most of the frame, so a football broadcast needs a higher bitrate than a talk show for the same quality. That's one reason Fox's 4K and live ladders are tuned per event type <span class="ev ev--i">Inferred</span>.
 
 ## I, P and B Frames
@@ -79,6 +94,10 @@ Compressed video is a sequence of three frame types, grouped into a **GOP** (gro
 | **I** (intra, keyframe) | A full picture | Nothing | Largest |
 | **P** (predicted) | Changes since an earlier frame | A previous I or P | Medium |
 | **B** (bi-directional) | Changes using a past and a future frame | Frames before *and* after | Smallest |
+
+Think of a flipbook. An **I-frame** is a page drawn in full. A **P-frame** is a sticky note saying "like the previous page, but move the ball here". A **B-frame** is a note saying "halfway between the page before and the page after". Notes are tiny, which is where the savings come from; the cost is that you can't read a note without the page it refers to.
+
+<figure class="fx-fig"><img src="/learn/fox/img/frame-dependencies.webp" alt="Ten frames labelled I, P and B with arrows showing which earlier or later frame each one is predicted from" loading="lazy" decoding="async" /><figcaption><b>Each arrow points from a frame to a frame that depends on it. P-frames lean on earlier frames; the B-frames at 6 and 9 lean on frames on both sides. Frame 8 is a new I-frame at the scene cut.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 Why this matters for a player:
 
@@ -96,11 +115,27 @@ Your intern posting names **H.264, HEVC and AV1** <span class="ev ev--c">Confirm
 | **VP9** | `vp09` | ~similar to HEVC | Widely available (often a software decoder on low-end devices) | YouTube-style ladders; less common in broadcast |
 | **AV1** | `av01` | ~50% smaller | Hardware only on recent chips; Media3 ships a software AV1 decoder extension | Future-proofing; bandwidth savings at scale |
 
+### The codecs in context
+
+Each generation of codec squeezes the same picture into fewer bits, at the price of more computing work to encode and decode it, and each needs a decoder on the device. That's why streaming services encode the same title in more than one codec and let the player pick the best one the device supports.
+
+**H.264 / AVC (2003): the universal language.** Created jointly by the two big standards bodies (ITU-T and ISO/IEC MPEG), H.264 made HD streaming practical and became the most widely supported video format on Earth: every phone, browser, TV and streaming stick decodes it in hardware. It's not the most efficient any more, but it's the one format guaranteed to play, so it's always on Fox's ladders as the safe fallback.
+
+**HEVC / H.265 (2013): half the bits, complicated licensing.** The official successor, designed to hit the same quality at about half H.264's bitrate (around 40% savings in practice). That makes 4K and HDR affordable to stream, so it's standard on smart TVs and streaming sticks, and Apple adopted it across its devices. The catch is patents: several competing licensing pools charge for it, which kept it out of most web browsers and led big tech companies to back royalty-free alternatives.
+
+**VP9 (2013): Google's free answer.** Released by Google the same year, roughly as efficient as HEVC and royalty-free. YouTube uses it heavily, and Android has decoded it since 4.4. It's less common in broadcast-style services like Fox's.
+
+**AV1 (2018): the royalty-free future.** Built by the **Alliance for Open Media**, a group founded by Google, Netflix, Amazon, Microsoft, Mozilla, Cisco and Intel, later joined by Apple. AV1 is about 30% more efficient than HEVC or VP9 with no royalties. Encoding it takes a lot of computing, and hardware decoders only arrived in TVs and phones from about 2020–2021 onward, so services send AV1 only to devices that can handle it. Android 10 added a software AV1 decoder, and Android 14 made AV1 decoding mandatory. For a company streaming as much as Fox, 30% fewer bits means real CDN savings and better pictures on weak connections.
+
+**What about audio?** Audio is small next to video (128–384 kbps versus several Mbps), so the choice is about compatibility and surround sound rather than savings. **AAC** is the default every device plays. **Dolby Digital (AC-3)** and **Dolby Digital Plus (E-AC-3)** carry 5.1 surround and **Dolby Atmos** to TVs and soundbars. **Opus** is an efficient royalty-free codec used mostly on the web.
+
 > [!NOTE]
 > **ExoPlayer doesn't decode video.** It downloads, extracts and hands compressed samples to **MediaCodec**, which talks to the device's hardware decoder. That's why the same stream can work on a Pixel and fail on a cheap Fire TV Stick: the hardware differs. The software decoders in Media3 extensions (AV1 via dav1d, FFmpeg audio) are the exception.
 
 ## Profiles and Levels
 A codec string tells you exactly which decoder features a track needs. The course's **Tears of Steel** demo stream (Google's Widevine test content) has four H.264 tracks:
+
+A codec is a big toolbox, and not every device can use every tool. **Profiles** are named subsets of the toolbox: H.264 *Baseline* uses only the simple tools (cheap phones, video calls), *Main* adds more, *High* uses the most powerful ones for the smallest files. **Levels** are speed limits on top: how many pixels per second, and how many bits, the decoder must keep up with. A decoder that supports "High profile, Level 4.1" can play anything up to that pair, roughly 1080p at 30 fps.
 
 | Track | codecs | Profile | Level | Notes |
 |---|---|---|---|---|
@@ -110,6 +145,8 @@ A codec string tells you exactly which decoder features a track needs. The cours
 | Top | `avc1.64002a` | 0x64 = **High** | 0x2a = 4.2 | Not guaranteed on Android |
 
 Read `avc1.PPCCLL` as hex: profile (PP), constraint flags (CC), level (LL ÷ 10). The level caps resolution × frame rate × bitrate the decoder must handle.
+
+<figure class="fx-fig"><img src="/learn/fox/img/tears-of-steel-tracks.webp" alt="Table of four H.264 tracks in Tears of Steel: avc1.42c01e Baseline level 3, avc1.4d401f Main 3.1, avc1.4d4028 Main 4, avc1.64002a High 4.2" loading="lazy" decoding="async" /><figcaption><b>The same four tracks as the course shows them: the codec string on the left decodes to the profile and level on the right.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 > [!COURSE]
 > Android's compatibility definition only requires H.264 decoding up to **Main** profile, so a device may report a High-profile track as unsupported. ExoPlayer reads the `codecs` attribute from the manifest and **filters out tracks the device can't decode** before ABR ever sees them. In the course app, these show up as `isTrackSupported(i) == false` in `onTracksChanged`.

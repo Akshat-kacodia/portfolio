@@ -4,7 +4,7 @@ tagline: "The four states, playWhenReady vs isPlaying, every listener callback t
 order: 5
 stage: 2
 track: Course
-minutes: 24
+minutes: 25
 topics:
   - "The Four Player States"
   - "playWhenReady, isPlaying and Suppression"
@@ -48,6 +48,14 @@ sources:
   - { t: "Course codebase: composexy/Movies", u: "https://github.com/composexy/Movies", k: tool }
 ---
 
+> [!BASICS]
+> **A player has moods.** At any moment ExoPlayer is in one of four states: **idle** (nothing loaded), **buffering** (waiting for data), **ready** (able to play) or **ended** (finished). Your app's UI reacts to these: show a spinner when buffering, show a replay button when ended. The course explains this with a car: stopped, out of fuel, running, arrived.
+>
+> Two more ideas matter just as much:
+>
+> - **Listening**: the player tells you when things change (state, errors, tracks) through a *listener*, a callback object you register.
+> - **Lifecycle**: an Android screen (an *Activity*) is created, shown, hidden and destroyed as the user moves around. The player holds heavy, shared resources (hardware decoders, memory), so it must be created and **released** at the right moments. Forget to release it and you get a **memory leak**: memory that can never be freed, which eventually crashes the app.
+
 ## The Four Player States
 Every `Player` is in exactly one `playbackState`. The course explains them with a car; the simulator below lets you drive it.
 
@@ -67,6 +75,8 @@ arrow ready idle "stop() / error" r from=l to=r fs=16 ts=16
 arrow ready rel "release()" r
 caption "Errors from any state land in IDLE with playerError set; release() can happen from any state."
 ```
+
+<figure class="fx-fig"><img src="/learn/fox/img/player-state-machine.webp" alt="Two matching state diagrams: ExoPlayer's Idle, Buffering, Ready, Ended and Released states, and below them a car's Stopped, No fuel, Running, End and Released states" loading="lazy" decoding="async" /><figcaption><b>The course's analogy: prepare() is starting the engine, buffering is waiting for fuel, ready is driving, ended is arriving, and release() is selling the car. A playback error drops you back to idle, like an engine failure.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 | State | Means | Car analogy (course) |
 |---|---|---|

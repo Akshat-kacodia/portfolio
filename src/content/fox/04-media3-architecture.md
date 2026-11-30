@@ -4,7 +4,7 @@ tagline: "The modules, the components inside ExoPlayer, its threads, and the 18 
 order: 4
 stage: 2
 track: Course + beyond
-minutes: 22
+minutes: 23
 topics:
   - "The Media3 Module Map"
   - "Player vs ExoPlayer"
@@ -48,6 +48,19 @@ sources:
   - { t: "Media3 release notes", u: "https://developer.android.com/jetpack/androidx/releases/media3", k: guide }
   - { t: "androidx/media on GitHub (source, demo app)", u: "https://github.com/androidx/media", k: tool }
 ---
+
+> [!BASICS]
+> **What Media3 is.** Android has a basic built-in video player, but serious streaming apps use **Media3**, Google's open-source media library. **ExoPlayer** is the engine inside it. Fox, Tubi, YouTube and most big Android video apps are built on it.
+>
+> Picture ExoPlayer as a small factory with stations, each doing one job:
+>
+> - A **MediaItem** is the order slip: "play this URL, with this DRM and these subtitles".
+> - A **MediaSource** fetches and opens the stream (it knows how HLS or DASH works).
+> - A **track selector** chooses which quality and language to use.
+> - A **load control** decides how much video to download ahead (the buffer).
+> - **Renderers** turn the data into pictures, sound and caption text.
+>
+> You talk to the factory through one simple interface, `Player`: `play()`, `pause()`, `seekTo()`. Everything else happens inside, on the player's own background thread.
 
 ## The Media3 Module Map
 Media3 is a family of libraries (`androidx.media3:*`). ExoPlayer is one of them. Know what each module is for, because a Fox player SDK pulls in a specific set:

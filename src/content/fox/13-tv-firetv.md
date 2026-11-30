@@ -4,7 +4,7 @@ tagline: "D-pad focus, Compose for TV, the Fire TV differences that break assump
 order: 13
 stage: 4
 track: Beyond the course
-minutes: 26
+minutes: 27
 topics:
   - "Why TV Is the Hard Part"
   - "Making an App a TV App"
@@ -49,6 +49,16 @@ sources:
   - { t: "Vega OS: React Native for Vega overview", u: "https://developer.amazon.com/docs/vega/2.0/vega-rn-overview", k: vendor }
   - { t: "Google I/O 2025: Engage users on Google TV", u: "https://io.google/2025/explore/technical-session-12", k: video }
 ---
+
+> [!BASICS]
+> **The same player, a very different device.** Fox's apps run on TVs through **Android TV / Google TV** (Sony, TCL, Chromecast with Google TV…) and Amazon's **Fire TV** sticks, which run Amazon's version of Android.
+>
+> What changes on a TV:
+>
+> - **No touch screen.** Everything is done with a remote's arrow keys (the **D-pad**), so every button must be reachable by moving focus up, down, left and right.
+> - **Weaker hardware.** A cheap stick has a fraction of a phone's memory and often a single hardware decoder.
+> - **Bigger expectations.** 4K, HDR colour, surround sound and smooth 60 fps sports on a 65-inch screen.
+> - **Fire TV is not Android TV.** It has no Google Play services, so Google sign-in, Cast and Play Billing need Amazon alternatives.
 
 ## Why TV Is the Hard Part
 The same Fox player runs on phones, Android TV / Google TV and Fire TV <span class="ev ev--c">Confirmed</span>. TV is where it breaks first:

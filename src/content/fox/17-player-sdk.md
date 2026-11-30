@@ -4,7 +4,7 @@ tagline: "What changes when your player is a library used by several Fox apps: a
 order: 17
 stage: 5
 track: Fox
-minutes: 20
+minutes: 21
 topics:
   - "Why an SDK Is Different"
   - "Architecture: Core Plus Wrappers"
@@ -49,6 +49,15 @@ sources:
 ---
 
 Your posting: contribute to **"our SDK, sample apps, and internal developer tools"** <span class="ev ev--c">Confirmed</span>. Fox's player is reused across FOX One, FOX News, FOX Sports and Tubi's Super Bowl build, so it behaves like a product with other engineers as customers.
+
+> [!BASICS]
+> **Writing code other engineers depend on.** An app is used by viewers; an **SDK** (software development kit) is used by other developers. Fox's player SDK is a library the FOX One, FOX News and FOX Sports teams all build their apps on.
+>
+> That changes the rules:
+>
+> - Every public function is a promise. Rename it and you break several teams' builds; that's an **API** (the functions you expose) being a contract.
+> - Versions must say what changed: **semantic versioning** (major.minor.patch) tells apps whether an upgrade is safe.
+> - A bug ships to every app at once, so testing, sample apps, documentation and **feature flags** (switches to turn new behaviour on gradually) matter more than in a single app.
 
 ## Why an SDK Is Different
 | In an app | In a shared player SDK |

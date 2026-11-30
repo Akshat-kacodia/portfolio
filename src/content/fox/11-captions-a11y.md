@@ -4,7 +4,7 @@ tagline: "CEA-608/708, WebVTT and TTML, user caption styles, audio description, 
 order: 11
 stage: 3
 track: Beyond the course
-minutes: 18
+minutes: 19
 topics:
   - "Why Captions Are Non-Negotiable"
   - "The FCC Rules in Detail"
@@ -50,6 +50,15 @@ sources:
   - { t: "Make apps more accessible (Android)", u: "https://developer.android.com/guide/topics/ui/accessibility/apps", k: guide }
   - { t: "TV app quality guidelines", u: "https://developer.android.com/docs/quality-guidelines/tv-app-quality", k: guide }
 ---
+
+> [!BASICS]
+> **Captions are text versions of what's said and heard**, timed to the video. They exist first for deaf and hard-of-hearing viewers, and they're also used by people watching in noisy bars or with the sound off.
+>
+> - **Closed captions (CC)** can be switched on or off and include sounds ("[crowd cheering]") and who's speaking. **Subtitles** usually just translate dialogue.
+> - Captions arrive in different **formats**: some are hidden inside the video signal (the US broadcast standards **CEA-608/708**), others are separate text files (**WebVTT**, **TTML**).
+> - In the US this is the law: the **FCC** requires online TV content to carry captions and players to let viewers change their size, colour and background.
+>
+> The second half of the chapter covers wider **accessibility**: making the player usable with screen readers, remotes and large text.
 
 ## Why Captions Are Non-Negotiable
 In the US, the FCC's IP closed-captioning rules (from the **CVAA**) require captions on online video that was shown on TV with captions, and require **players to offer caption user controls** (font, size, colour, opacity, background, edges). The FCC fined **Pluto TV and ViacomCBS $3.5 million** in 2021 over violations <span class="ev ev--c">Confirmed</span>. Fox's live and on-demand TV programming falls squarely under these rules <span class="ev ev--i">Inferred</span>.

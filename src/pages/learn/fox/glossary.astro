@@ -35,8 +35,8 @@ const letters = [...new Set(terms.map((g) => g.t[0].toUpperCase()))];
       {terms.map((g, i) => {
         const first = i === 0 || terms[i - 1].t[0].toUpperCase() !== g.t[0].toUpperCase();
         return (
-          <article class="gl-item" id={first ? `gl-${g.t[0].toUpperCase()}` : `term-${slugify(g.t)}`} data-text={`${g.t} ${g.full ?? ''} ${g.d}`.toLowerCase()}>
-            <h3>{g.t}{g.full && <small>{g.full}</small>}</h3>
+          <article class="gl-item" id={first ? `gl-${g.t[0].toUpperCase()}` : undefined} data-text={`${g.t} ${g.full ?? ''} ${g.d}`.toLowerCase()}>
+            <h3 id={`term-${slugify(g.t)}`}>{g.t}{g.full && <small>{g.full}</small>}</h3>
             <p>{g.d}</p>
             <a href={`${BASE}/${g.ch}`}>{titleOf[g.ch]} →</a>
           </article>

@@ -4,7 +4,7 @@ tagline: "Who builds Fox's player, how a live stream reaches a phone or Fire TV,
 order: 1
 stage: 1
 track: Fox
-minutes: 18
+minutes: 19
 topics:
   - "One Player, Many Apps"
   - "The End-to-End Video Path"
@@ -52,6 +52,16 @@ Before any API, get the picture straight: what Fox streams, who builds the playe
 
 > [!NOTE]
 > Facts here come from public Fox, Tubi and AWS sources. Tags tell you how solid each one is: <span class="ev ev--c">Confirmed</span> a Fox or Tubi primary source, <span class="ev ev--r">Reported</span> press or vendor coverage, <span class="ev ev--i">Inferred</span> reasoning from the sources. Internal details (module names, exact code) aren't public; confirm them in week one.
+
+> [!BASICS]
+> **Streaming in one picture.** Think of a live football game travelling to your phone like water through pipes. Cameras at the stadium are the source. Fox's control rooms clean and package the water (encoding). Giant warehouses near every city store copies so the pipes don't burst (CDNs). The **player** on your phone is the tap: it decides how much to pull, how fast, and what to do when the pressure drops. Fox's playback engineers own the tap, and that's the part this academy is about.
+>
+> Words you'll see everywhere:
+>
+> - **Stream**: video sent over the internet and watched while it arrives, instead of downloading the whole file first.
+> - **Player**: the code inside the app that fetches the video, decodes it and shows it. On Android, Fox's player is built on **ExoPlayer**, a free library from Google.
+> - **Live vs on-demand (VOD)**: live is happening now (a game); VOD already exists in full (an episode). They behave very differently.
+> - **SDK**: a reusable library other teams build on. Fox writes its player once and several apps share it.
 
 ## One Player, Many Apps
 Fox ships several Android apps, but **video playback is built once and shared**. A central **Digital Video Platform** group (led by SVP Mayur Srinivasan, largely in Bengaluru) builds the Fox video player framework on ExoPlayer, and app teams build the product around it <span class="ev ev--c">Confirmed</span>.
@@ -203,5 +213,7 @@ Each chapter is tagged by where its content comes from:
 
 > [!TIP]
 > The course teaches Media3 **1.5.1**. The latest stable release is **1.11.1** (Sept 2026), and **1.12** is in release candidate (25 Nov 2026). The concepts are identical; a few APIs moved (Compose UI modules, Cast, HLS interstitials, preloading). Where it matters, chapters show both, and the official guide is the source of truth.
+
+New words don't have to stop you. The first time a technical term appears in a chapter it has a dotted underline and a small **?**: tap it for a plain-English definition and a link to the chapter that explains it in full. Every chapter also opens with a yellow **The basics** box that explains its topic without jargon; read that first if the subject is new. All the terms live together in the [Streaming Glossary](/learn/fox/glossary).
 
 Use the ticks beside each heading to track what you've learned, step through every diagram, and break each simulator at least once. The sources listed at the bottom of each chapter are there if you want to verify a fact or check for API changes later; everything you need from them is already in the chapter.

@@ -4,7 +4,7 @@ tagline: "Every PlaybackException family, how ExoPlayer retries on its own, serv
 order: 15
 stage: 5
 track: Beyond the course
-minutes: 24
+minutes: 25
 topics:
   - "How Playback Fails"
   - "Inside a PlaybackException"
@@ -64,6 +64,14 @@ sources:
   - { t: "Tubi smashes the Super Bowl live-stream record (AWS)", u: "https://aws.amazon.com/blogs/media/tubi-smashes-the-super-bowl-live-stream-record-by-teaming-up-with-aws", k: fox }
   - { t: "Refactoring playback error reporting in Tubi Web/OTT player", u: "https://www.besthub.dev/articles/refactoring-playback-error-reporting-metrics-and-recovery-in-tubi-web-ott-player-8f6f797ccff2", k: fox }
 ---
+
+> [!BASICS]
+> **Things will fail; the question is what the viewer sees.** Networks drop, servers overload at kickoff, licenses expire, cheap TVs run out of decoders. A resilient player expects this.
+>
+> - A **recoverable** error (one segment download failed) is retried quietly; the viewer never notices.
+> - A **fatal** error stops playback; the app decides whether to retry, jump back to live, or show a message.
+> - **Retry with backoff** means waiting a bit longer before each new attempt, and **jitter** adds randomness so millions of devices don't all retry at the same instant and knock the servers over again (a "thundering herd").
+> - **Multi-CDN failover** switches to another delivery network if one is struggling, and **remote config / kill switches** let Fox turn risky features off without shipping an app update.
 
 ## How Playback Fails
 Failures fall into two kinds:

@@ -326,3 +326,39 @@ pre.an [data-n]:hover, pre.an [data-n]:focus-visible, pre.an [data-n].is-on { ba
 }
 .fx-box select { max-width: 100%; width: 100%; }
 .lv-ctl select { width: auto; flex: 1 1 200px; }
+
+/* ---------- tap-to-define terms ---------- */
+.prose button.tdef { all: unset; display: inline; cursor: help; color: inherit; font: inherit; border-bottom: 1.5px dotted rgba(125, 211, 252, .75); text-decoration: none; border-radius: 2px; transition: background .15s, border-color .15s; overflow-wrap: anywhere; }
+.prose button.tdef::after { content: "?"; display: inline-block; margin-left: .18em; width: 1.05em; height: 1.05em; line-height: 1.05em; border-radius: 50%; font-size: .62em; font-weight: 700; text-align: center; vertical-align: .45em; color: #0b0b0b; background: rgba(125, 211, 252, .85); }
+.prose button.tdef:hover, .prose button.tdef[aria-expanded="true"] { background: rgba(56, 189, 248, .14); border-bottom-color: #7dd3fc; }
+.prose button.tdef:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.prose strong button.tdef, .prose b button.tdef { font-weight: inherit; }
+.tpop { position: absolute; z-index: 60; width: min(360px, calc(100vw - 24px)); padding: .95rem 1.05rem .85rem; border-radius: 14px; border: 1px solid rgba(56, 189, 248, .4); background: #0d1418; box-shadow: 0 18px 48px rgba(0, 0, 0, .6); color: var(--ink-2); font-size: .9rem; line-height: 1.55; }
+.tpop[hidden] { display: none; }
+.tpop__t { color: var(--ink); font-weight: 700; font-size: 1rem; padding-right: 1.6rem; }
+.tpop__f { color: #7dd3fc; font-size: .78rem; font-weight: 600; margin-top: .1rem; }
+.tpop__d { margin-top: .45rem; }
+.tpop__links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .65rem; font-size: .8rem; }
+.tpop__links a { color: #7dd3fc; }
+.tpop__links a[href]:hover { text-decoration: underline; }
+.tpop__ch.is-here { color: var(--ink-3); }
+.tpop__x { position: absolute; top: .45rem; right: .5rem; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--ink-3); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.tpop__x:hover { color: var(--ink); background: rgba(255, 255, 255, .06); }
+.gl-item h3 { scroll-margin-top: 150px; }
+.gl-item:has(h3:target) { border-color: rgba(56, 189, 248, .55); background: rgba(56, 189, 248, .06); }
+
+/* ---------- "The basics" callout ---------- */
+.callout--basics { border-color: rgba(250, 204, 21, .4); background: linear-gradient(135deg, rgba(250, 204, 21, .08), rgba(250, 204, 21, .015)); font-size: 1rem; }
+.callout--basics::before { color: #fde047; content: "✦ " attr(data-label); }
+.callout--basics ul { margin-top: .5rem; }
+
+/* ---------- course slide figures ---------- */
+.fx-fig { margin: 1.6rem 0; }
+.fx-fig button { all: unset; display: block; cursor: zoom-in; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #fff; }
+.fx-fig button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+.fx-fig img { display: block; width: 100%; height: auto; }
+.fx-fig figcaption { margin-top: .55rem; font-size: .84rem; color: var(--ink-3); line-height: 1.5; }
+.fx-fig figcaption b { color: var(--ink-2); font-weight: 600; }
+.fx-lightbox { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .88); cursor: zoom-out; }
+.fx-lightbox[hidden] { display: none; }
+.fx-lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; }

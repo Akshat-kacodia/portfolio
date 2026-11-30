@@ -4,7 +4,7 @@ tagline: "The live window, the live edge and target offset, catching up with pla
 order: 8
 stage: 3
 track: Beyond the course
-minutes: 26
+minutes: 27
 topics:
   - "Why Live Is Different"
   - "The Live Window and Live Edge"
@@ -50,6 +50,15 @@ sources:
 ---
 
 The course plays VOD only. FOX One is **live-first**: 300+ live feeds, NFL and MLB peaks, cloud DVR and live scrubbing <span class="ev ev--c">Confirmed</span>. This chapter fills the biggest gap.
+
+> [!BASICS]
+> **Live is a moving target.** An on-demand episode exists in full before you press play. A live game is being created *as you watch*: every few seconds a new segment appears and the manifest is updated to list it.
+>
+> - The **live edge** is the newest moment available, as close to "now" as you can get.
+> - **Latency** is how many seconds your screen trails the real event. Lower is better for sports (nobody wants a neighbour cheering a goal before they see it), but sitting too close to the edge leaves no buffer, so playback stalls more.
+> - The **live window** is how far back you can rewind. **DVR** features let viewers pause and rewind live TV.
+>
+> Analogy: watching a train go by through a moving window. You can look a little behind, but never ahead of the engine.
 
 ## Why Live Is Different
 In VOD the whole timeline exists before you press play. In live, it's being **created as you watch**:

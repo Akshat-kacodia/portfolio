@@ -4,7 +4,7 @@ tagline: "FOX One's features mapped to player work, what isn't public, the quest
 order: 18
 stage: 5
 track: Fox
-minutes: 18
+minutes: 19
 topics:
   - "FOX One Features as Engineering Work"
   - "FOX One in Detail"
@@ -40,6 +40,11 @@ sources:
   - { t: "Build a media playback app (Google)", u: "https://developer.android.com/media/implement/playback-app", k: guide }
   - { t: "Android TV samples (JetStream)", u: "https://github.com/android/tv-samples", k: tool }
 ---
+
+> [!BASICS]
+> **Putting it all together.** FOX One is Fox's streaming subscription: live channels, sports, news and on-demand shows on phones and TVs. Every feature on its marketing page, from 4K to cloud DVR to multiview, is player work you've now met in earlier chapters.
+>
+> This last chapter is a checklist: which chapter each feature depends on, what to ask in your first week, and a study plan to go from "I followed a course" to "I can work on Fox's player".
 
 ## FOX One Features as Engineering Work
 FOX One launched on 21 August 2025 and ran the 2026 World Cup in 4K on "the same stack and platform that supported the Super Bowl on Tubi" <span class="ev ev--c">Confirmed</span>. Each feature maps to chapters in this academy:

@@ -4,7 +4,7 @@ tagline: "The bugs your posting names: find ANRs and leaks with real tools, shav
 order: 16
 stage: 5
 track: Beyond the course
-minutes: 26
+minutes: 27
 topics:
   - "The Toolkit"
   - "ANRs in Media Apps"
@@ -61,6 +61,18 @@ sources:
 ---
 
 Your posting says it plainly: investigate and fix **performance, memory and ANR issues across many Android devices** <span class="ev ev--c">Confirmed</span>.
+
+> [!BASICS]
+> **Performance is what users feel but can't name.** A video app can work perfectly in a demo and still feel bad: slow to open, stuttering menus, freezing for a second when you press play, or crashing on an old TV stick.
+>
+> The problems you'll hunt:
+>
+> - **ANR** (Application Not Responding): the app's main thread was busy too long, so Android shows the "app isn't responding" dialog.
+> - **Jank**: frames drawn late, so scrolling or animations stutter.
+> - **Memory leaks and OOM**: memory that's never freed, until the app crashes with OutOfMemoryError.
+> - **Slow start-up**: time from tapping play to the first frame.
+>
+> The chapter is mostly about tools: how to *see* these problems (profilers, traces, logs) before guessing at fixes.
 
 ## The Toolkit
 | Tool | Use it for |

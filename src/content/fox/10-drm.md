@@ -4,7 +4,7 @@ tagline: "Widevine levels, licenses, PSSH, the trusted execution environment, se
 order: 10
 stage: 3
 track: Course + beyond
-minutes: 28
+minutes: 30
 topics:
   - "What DRM Protects (and What It Doesn't)"
   - "Schemes and Security Levels"
@@ -47,12 +47,25 @@ sources:
   - { t: "The evolution of Tubi's video processing platform (packaging + DRM)", u: "https://code.tubitv.com/the-evolution-of-tubis-video-processing-platform-dce0d8f5be73", k: fox }
 ---
 
+> [!BASICS]
+> **The problem DRM solves.** Logging in proves you're *allowed* to watch. HTTPS stops strangers reading the stream on its way to you. Neither stops *you* from recording the screen and posting the game online. Studios and sports leagues require more: **DRM** (digital rights management).
+>
+> How it works, in plain terms:
+>
+> - The video is **encrypted** with a secret key, so the downloaded files are useless on their own.
+> - To play, the device asks a **license server** for the key. The server checks you're entitled and sends a **license** that only your device's protected chip can open.
+> - On good devices (**Widevine L1**), decryption and decoding happen inside sealed hardware: the app, and even Android itself, never sees the unprotected picture.
+>
+> Analogy: a bank vault (encrypted video), a key handed only to a trusted guard (the device's secure hardware), who shows you the contents through bulletproof glass but never lets you hold them.
+
 ## What DRM Protects (and What It Doesn't)
 **Digital rights management** controls what a user can do with content *after* they've been allowed to watch it: no recording, no copying, no playing on untrusted devices or outputs.
 
 It is **not**:
 - **Authentication or entitlement.** Signing in and "is this user subscribed?" happen before DRM (though the license server usually checks a token you send).
 - **HTTPS.** "Clear" in DRM means *the player can access unencrypted media*, regardless of how it travelled. A clear stream over HTTPS can still be screen-recorded; the course demonstrates exactly this with OBS.
+
+<figure class="fx-fig"><img src="/learn/fox/img/https-vs-drm.webp" alt="A phone logs in and downloads video over HTTPS from a server, with the question: isn't this secure enough?" loading="lazy" decoding="async" /><figcaption><b>Login plus HTTPS protects the trip from server to phone. DRM protects what happens after the video arrives: whether it can be copied or recorded.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 Fox's live sports and premium shows are licensed content; rights holders require DRM, often with **hardware-level protection for HD and 4K** <span class="ev ev--i">Inferred</span> (industry norm; confirm Fox's exact rules).
 
@@ -142,6 +155,10 @@ caption "TEE = trusted execution environment: hardware-isolated memory where key
 <li data-on="disp dec-disp">Clear frames go to the display over a <strong>secure hardware path</strong> the OS can't intercept. For an external screen, the device first negotiates <strong>HDCP</strong> with it. This is why TextureView (which copies frames into app memory) can't play L1, and why screen recorders show black.</li>
 </ol>
 </div>
+
+The course's original slide shows the same nine steps with the trusted world (content owner, license server, the phone's TEE) above the dotted line and the untrusted world (Android and every app, including ExoPlayer) below it:
+
+<figure class="fx-fig"><img src="/learn/fox/img/drm-workflow.webp" alt="The course DRM workflow slide: nine numbered steps beside a diagram split into a trusted world (PopcornMedia, SafeDRM, the OnePhone TEE) and an untrusted world (Android OS, the Movies app, ExoPlayer)" loading="lazy" decoding="async" /><figcaption><b>Everything below the dotted line, including your app and ExoPlayer, is treated as untrusted. The key D1 and the clear frames only ever exist inside the TEE.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 > [!NOTE]
 > **DRM doesn't work on the Android emulator**, especially L1: no secure hardware. The course's DRM test shows a blank player on the emulator with either surface type. Test protected streams on real devices.

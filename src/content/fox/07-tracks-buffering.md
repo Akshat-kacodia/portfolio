@@ -4,7 +4,7 @@ tagline: "Build quality, audio and caption menus from the Tracks API, size buffe
 order: 7
 stage: 2
 track: Course + beyond
-minutes: 26
+minutes: 27
 topics:
   - "The Tracks API"
   - "TrackSelectionParameters"
@@ -46,6 +46,11 @@ sources:
   - { t: "Manage your app's memory", u: "https://developer.android.com/topic/performance/memory", k: guide }
   - { t: "Network stacks (OkHttp, Cronet, caching)", u: "https://developer.android.com/media/media3/exoplayer/network-stacks", k: guide }
 ---
+
+> [!BASICS]
+> **Tracks.** One stream usually contains many choices: several video qualities, audio in different languages, caption tracks. Each is a **track**. ExoPlayer lists them all, marks which the device can actually play, and picks one of each kind. You can guide that choice ("prefer Spanish audio", "never above 1080p").
+>
+> **Buffering.** The **buffer** is video already downloaded but not yet shown, like water in a tank. A full tank keeps playback going through network dips; an empty tank means the dreaded spinner (**rebuffering**). But the tank lives in the app's memory, and cheap TV sticks have very little. Too big a buffer and the app crashes with **OutOfMemoryError**; too small and it stalls. This chapter is about getting that balance right.
 
 ## The Tracks API
 After the manifest is parsed, `onTracksChanged(tracks)` delivers everything the player could play. The structure:

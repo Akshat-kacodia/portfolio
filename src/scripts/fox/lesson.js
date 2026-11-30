@@ -16,6 +16,8 @@ export function initFoxLesson() {
   setLast(location.pathname);
 
   mountWidgets(prose);
+  initTerms(prose, slug);
+  initZoom(prose);
 
   /* copy buttons on code blocks */
   prose.querySelectorAll('pre:not(.an)').forEach((pre) => {
@@ -136,4 +138,84 @@ export function initFoxLesson() {
     qz.querySelector('[data-quiz-close]').addEventListener('click', () => show(false));
     retake.addEventListener('click', () => { build(); box.querySelector('button')?.focus({ preventScroll: true }); });
   }
+}
+
+/* Tap-to-define: <button class="tdef" data-term> in the prose opens a small
+   definition card. Click/Enter opens, Esc or a click outside closes. */
+function initTerms(prose, slug) {
+  let defs = {};
+  try { defs = JSON.parse(document.getElementById('fox-terms')?.textContent || '{}'); } catch { return; }
+  const btns = prose.querySelectorAll('button.tdef');
+  if (!btns.length) return;
+  const base = location.pathname.replace(/\/[^/]*$/, '');
+  const pop = document.createElement('div');
+  pop.className = 'tpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true; pop.id = 'tpop';
+  pop.innerHTML = '<button type="button" class="tpop__x" aria-label="Close definition">×</button><p class="tpop__t"></p><p class="tpop__f"></p><p class="tpop__d"></p><div class="tpop__links"><a class="tpop__ch"></a><a class="tpop__gl">Glossary</a></div>';
+  document.body.appendChild(pop);
+  const $ = (c) => pop.querySelector(c);
+  let cur = null;
+
+  btns.forEach((b) => {
+    const d = defs[b.dataset.term];
+    if (!d) { b.replaceWith(document.createTextNode(b.textContent)); return; }
+    b.setAttribute('aria-controls', 'tpop'); b.setAttribute('aria-expanded', 'false');
+    b.title = d.f ? `${d.t}: ${d.f}` : d.t;
+  });
+
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect(); const w = pop.offsetWidth; const h = pop.offsetHeight;
+    const vw = document.documentElement.clientWidth; const pad = 12;
+    let x = Math.min(Math.max(pad, r.left + r.width / 2 - w / 2), vw - w - pad);
+    let y = r.bottom + 8; pop.dataset.side = 'below';
+    if (y + h > innerHeight - pad && r.top - h - 8 > pad) { y = r.top - h - 8; pop.dataset.side = 'above'; }
+    pop.style.left = `${x + scrollX}px`; pop.style.top = `${y + scrollY}px`;
+  };
+  const close = (focus) => {
+    if (!cur) return; pop.hidden = true; cur.setAttribute('aria-expanded', 'false');
+    if (focus) cur.focus({ preventScroll: true }); cur = null;
+  };
+  const open = (b) => {
+    const d = defs[b.dataset.term]; if (!d) return;
+    if (cur === b) { close(true); return; }
+    close(false); cur = b;
+    $('.tpop__t').textContent = d.t;
+    const dup = d.f && d.d.toLowerCase().startsWith(d.f.toLowerCase().split(' = ')[0]);
+    $('.tpop__f').textContent = d.f || ''; $('.tpop__f').hidden = !d.f || dup;
+    $('.tpop__d').textContent = d.d;
+    const ch = $('.tpop__ch');
+    if (d.ch === slug) { ch.textContent = 'Explained in this chapter'; ch.removeAttribute('href'); ch.classList.add('is-here'); }
+    else { ch.textContent = `Explained in ${d.ct} →`; ch.href = `${base}/${d.ch}`; ch.classList.remove('is-here'); }
+    $('.tpop__gl').href = `${base}/glossary#term-${b.dataset.term}`;
+    pop.setAttribute('aria-label', `Definition: ${d.t}`);
+    pop.hidden = false; b.setAttribute('aria-expanded', 'true'); place();
+  };
+
+  prose.addEventListener('click', (e) => { const b = e.target.closest('button.tdef'); if (b) { e.preventDefault(); open(b); } });
+  $('.tpop__x').addEventListener('click', () => close(true));
+  document.addEventListener('click', (e) => { if (cur && !pop.contains(e.target) && !e.target.closest('button.tdef')) close(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) close(true); });
+  addEventListener('resize', place, { passive: true });
+}
+
+/* Course slide figures: tap to view full size. */
+function initZoom(prose) {
+  const figs = prose.querySelectorAll('.fx-fig img');
+  if (!figs.length) return;
+  const box = document.createElement('div'); box.className = 'fx-lightbox'; box.hidden = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const big = document.createElement('img'); big.alt = ''; box.appendChild(big); document.body.appendChild(box);
+  let from = null;
+  const shut = () => { box.hidden = true; document.documentElement.style.overflow = ''; from?.focus({ preventScroll: true }); from = null; };
+  figs.forEach((img) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Enlarge: ${img.alt}`);
+    img.replaceWith(b); b.appendChild(img);
+    b.addEventListener('click', () => {
+      from = b; big.src = img.currentSrc || img.src; big.alt = img.alt; box.setAttribute('aria-label', img.alt);
+      box.hidden = false; document.documentElement.style.overflow = 'hidden'; box.focus?.();
+    });
+  });
+  box.tabIndex = -1;
+  box.addEventListener('click', shut);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) shut(); });
 }

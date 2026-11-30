@@ -1,0 +1,2489 @@
+[
+ {
+  "t": "Codec",
+  "d": "Short for coder-decoder: the method used to squeeze video (or audio) into far fewer bytes and to unpack it again for playback. H.264, HEVC, AV1 and VP9 are video codecs; AAC and Opus are audio codecs.",
+  "ch": "video-basics",
+  "m": [
+   "codec",
+   "codecs"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Encoder",
+  "d": "Software or hardware that compresses raw video into a codec format. Encoding happens once, upstream at Fox or Tubi, not on the viewer's phone.",
+  "ch": "video-basics",
+  "m": [
+   "encoder",
+   "encoders",
+   "encoding"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Decoder",
+  "d": "The part of a device that turns compressed video back into pictures. Phones and TVs have fast, power-efficient hardware decoders; ExoPlayer reaches them through MediaCodec.",
+  "ch": "video-basics",
+  "m": [
+   "decoder",
+   "decoders"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Compression",
+  "d": "Making media smaller by removing information people won't notice and repetition between frames. One second of raw 1080p60 video is about 356 MB; H.264 brings it down to 1–2 MB.",
+  "ch": "video-basics",
+  "m": [
+   "compression"
+  ],
+  "ci": true
+ },
+ {
+  "t": "H.264 / AVC",
+  "full": "Advanced Video Coding",
+  "d": "The world's most widely supported video codec (2003, also called AVC, Advanced Video Coding). Every Android device can decode it, which is why it's the safe default rung of every Fox ladder. Android guarantees decoding up to the Main profile.",
+  "ch": "video-basics",
+  "m": [
+   "H.264",
+   "AVC",
+   "H264"
+  ]
+ },
+ {
+  "t": "HEVC / H.265",
+  "full": "High Efficiency Video Coding",
+  "d": "The successor to H.264 (2013, High Efficiency Video Coding). Roughly the same quality at about half the bitrate, so it's common for 4K and HDR on TVs, but patent licensing is complicated and not every phone can decode it.",
+  "ch": "video-basics",
+  "m": [
+   "HEVC",
+   "H.265",
+   "H265"
+  ]
+ },
+ {
+  "t": "AV1",
+  "full": "AOMedia Video 1",
+  "d": "A newer, royalty-free codec (2018) from the Alliance for Open Media (Google, Netflix, Amazon, Apple…). About 30% more efficient than HEVC. Hardware decoding exists only on recent chips; Media3 offers a software decoder (dav1d) as a fallback.",
+  "ch": "video-basics",
+  "m": [
+   "AV1"
+  ]
+ },
+ {
+  "t": "VP9",
+  "d": "Google's royalty-free codec (2013), the one YouTube uses heavily. Similar efficiency to HEVC; supported by Android since 4.4.",
+  "ch": "video-basics",
+  "m": [
+   "VP9"
+  ]
+ },
+ {
+  "t": "VP8",
+  "d": "VP9's older sibling (2010), mainly used in WebRTC video calls. Rare in streaming today.",
+  "ch": "video-basics",
+  "m": [
+   "VP8"
+  ]
+ },
+ {
+  "t": "VVC / H.266",
+  "full": "Versatile Video Coding",
+  "d": "The newest MPEG codec (2020), about 50% better than HEVC on paper but with little device support yet.",
+  "ch": "video-basics",
+  "m": [
+   "VVC",
+   "H.266"
+  ]
+ },
+ {
+  "t": "AAC",
+  "full": "Advanced Audio Coding",
+  "d": "Advanced Audio Coding: the standard audio codec for streaming video, decodable on every Android device. Variants: AAC-LC (common), HE-AAC (low bitrates), xHE-AAC (Android 9+).",
+  "ch": "video-basics",
+  "m": [
+   "AAC",
+   "AAC-LC",
+   "HE-AAC",
+   "xHE-AAC"
+  ]
+ },
+ {
+  "t": "Opus",
+  "d": "A royalty-free audio codec, excellent at low bitrates; decodable on Android 5+.",
+  "ch": "video-basics",
+  "m": [
+   "Opus"
+  ]
+ },
+ {
+  "t": "Dolby Digital / E-AC-3",
+  "d": "Dolby's surround-sound audio formats (AC-3 and Enhanced AC-3, also called Dolby Digital Plus). Often passed straight through HDMI to a soundbar instead of being decoded by the TV stick. Dolby Atmos rides on top of E-AC-3.",
+  "ch": "video-basics",
+  "m": [
+   "E-AC-3",
+   "AC-3",
+   "Dolby Digital",
+   "Dolby Digital Plus",
+   "EAC3",
+   "Dolby Atmos",
+   "Atmos"
+  ]
+ },
+ {
+  "t": "Bitrate",
+  "d": "How many bits per second a stream uses, e.g. 6 Mbps for 1080p. Higher bitrate usually means better picture and more data; ABR picks a bitrate the network can sustain.",
+  "ch": "video-basics",
+  "m": [
+   "bitrate",
+   "bitrates"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Resolution",
+  "d": "The size of each video frame in pixels: 1280×720 (720p, HD), 1920×1080 (1080p, Full HD), 3840×2160 (4K/UHD).",
+  "ch": "video-basics",
+  "m": [
+   "resolution"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Frame rate",
+  "full": "fps = frames per second",
+  "d": "How many pictures per second: 24 or 23.976 fps for films, 30 or 60 fps for TV and sports. Smooth sports need 60 fps.",
+  "ch": "video-basics",
+  "m": [
+   "frame rate",
+   "fps"
+  ],
+  "ci": true
+ },
+ {
+  "t": "4K / UHD",
+  "full": "Ultra High Definition",
+  "d": "3840×2160 resolution, four times as many pixels as 1080p. Needs HEVC or AV1 to be practical and a TV path that supports it.",
+  "ch": "video-basics",
+  "m": [
+   "4K",
+   "UHD"
+  ]
+ },
+ {
+  "t": "HDR",
+  "full": "High dynamic range",
+  "d": "High dynamic range: brighter highlights, deeper shadows and more colours than normal (SDR) video. Formats include HDR10, HDR10+, HLG and Dolby Vision. Needs a 10-bit decoder, an HDR display and a SurfaceView.",
+  "ch": "video-basics",
+  "m": [
+   "HDR"
+  ]
+ },
+ {
+  "t": "SDR",
+  "full": "Standard dynamic range",
+  "d": "Standard dynamic range: ordinary video brightness and colour, what most content has always been.",
+  "ch": "video-basics",
+  "m": [
+   "SDR"
+  ]
+ },
+ {
+  "t": "HDR10 / HLG / Dolby Vision",
+  "d": "The main HDR formats. HDR10: open, one brightness setting for the whole film. HDR10+ and Dolby Vision: brightness hints per scene (dynamic metadata). HLG: broadcast-friendly HDR that also looks fine on SDR TVs, used for live sports.",
+  "ch": "video-basics",
+  "m": [
+   "HDR10",
+   "HDR10+",
+   "HLG",
+   "Dolby Vision"
+  ]
+ },
+ {
+  "t": "Keyframe",
+  "d": "A frame that can be decoded on its own, without any other frame (an I-frame). Players can only start playing or switch quality at keyframes, so every segment starts with one.",
+  "ch": "video-basics",
+  "m": [
+   "keyframe",
+   "keyframes",
+   "key frame",
+   "key frames"
+  ],
+  "ci": true
+ },
+ {
+  "t": "I / P / B frames",
+  "d": "The three kinds of compressed frame. I (intra) frames are complete pictures. P (predicted) frames store only what changed since an earlier frame. B (bi-directional) frames borrow from frames before and after. P and B frames are why video compresses so well.",
+  "ch": "video-basics",
+  "m": [
+   "I-frame",
+   "I-frames",
+   "P-frame",
+   "P-frames",
+   "B-frame",
+   "B-frames",
+   "I frames",
+   "P frames",
+   "B frames"
+  ]
+ },
+ {
+  "t": "GOP",
+  "full": "Group of pictures",
+  "d": "Group of pictures: one keyframe plus the frames that depend on it, typically 1–2 seconds. Segment boundaries line up with GOP boundaries so players can switch quality cleanly.",
+  "ch": "video-basics",
+  "m": [
+   "GOP",
+   "GOPs"
+  ]
+ },
+ {
+  "t": "Spatial / temporal redundancy",
+  "d": "The two kinds of repetition codecs remove. Spatial: within one picture (a blue sky is mostly the same blue). Temporal: between pictures (the stadium barely changes from frame to frame).",
+  "ch": "video-basics",
+  "m": [
+   "spatial redundancy",
+   "temporal redundancy"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Profile / Level",
+  "d": "A codec's feature tiers. The profile says which tools an encoder used (H.264 Baseline, Main, High); the level caps resolution, frame rate and bitrate (Level 4.1 ≈ 1080p). A device decodes only some profile/level combinations.",
+  "ch": "video-basics",
+  "m": [
+   "profile and level",
+   "profiles and levels"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Codec string",
+  "d": "A short code in the manifest describing codec, profile and level, e.g. avc1.64002a = H.264 High profile, level 4.2. ExoPlayer reads it to skip tracks the device can't decode.",
+  "ch": "video-basics",
+  "m": [
+   "codec string",
+   "codec strings",
+   "CODECS"
+  ]
+ },
+ {
+  "t": "Container",
+  "d": "The file format that wraps compressed audio, video and captions together with timing information. MP4, fMP4, MPEG-TS, WebM and Matroska (MKV) are containers. A container isn't a codec: an MP4 file can hold H.264 or HEVC.",
+  "ch": "video-basics",
+  "m": [
+   "container",
+   "containers"
+  ],
+  "ci": true
+ },
+ {
+  "t": "MP4 / fMP4",
+  "full": "MPEG-4 Part 14",
+  "d": "MP4 is the most common container. Fragmented MP4 (fMP4) splits it into small self-contained pieces, which is what HLS and DASH segments use today (CMAF).",
+  "ch": "video-basics",
+  "m": [
+   "MP4",
+   "fMP4",
+   "fragmented MP4"
+  ]
+ },
+ {
+  "t": "MPEG-TS",
+  "full": "MPEG transport stream",
+  "d": "MPEG transport stream: the older broadcast container, still common in HLS (.ts segments).",
+  "ch": "video-basics",
+  "m": [
+   "MPEG-TS",
+   "MPEG TS"
+  ]
+ },
+ {
+  "t": "Transcoding",
+  "d": "Re-encoding a video into other codecs, resolutions or bitrates, e.g. turning one studio master into the whole ABR ladder.",
+  "ch": "video-basics",
+  "m": [
+   "transcode",
+   "transcoded",
+   "transcoding"
+  ],
+  "ci": true
+ },
+ {
+  "t": "VMAF",
+  "full": "Video Multi-method Assessment Fusion",
+  "d": "Netflix's perceived-quality score (0–100) that compares an encode to its source the way a viewer would. Encoding to a VMAF target instead of a fixed bitrate gives each title its own ladder.",
+  "ch": "video-basics",
+  "m": [
+   "VMAF"
+  ]
+ },
+ {
+  "t": "FFmpeg",
+  "d": "The open-source Swiss-army knife for audio and video: inspect, convert, encode, cut. Also used inside Media3's software audio decoder extension.",
+  "ch": "performance",
+  "m": [
+   "FFmpeg",
+   "ffprobe"
+  ]
+ },
+ {
+  "t": "MediaCodec",
+  "d": "Android's API for the device's decoders and encoders. ExoPlayer feeds it compressed samples and it outputs pictures to a Surface. The app never sees decrypted frames of protected video.",
+  "ch": "video-basics",
+  "m": [
+   "MediaCodec"
+  ]
+ },
+ {
+  "t": "Hardware / software decoding",
+  "d": "Hardware decoding uses a dedicated chip: fast, low power, required for DRM L1. Software decoding runs on the CPU: flexible but hot and battery-hungry, and can't play secure content.",
+  "ch": "video-basics",
+  "m": [
+   "hardware decoder",
+   "hardware decoders",
+   "software decoder",
+   "software decoders",
+   "hardware decoding",
+   "software decoding"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Extractor",
+  "d": "The ExoPlayer component that opens a container (MP4, TS, WebM…) and pulls out the timed audio/video samples inside it, e.g. FragmentedMp4Extractor.",
+  "ch": "video-basics",
+  "m": [
+   "extractor",
+   "extractors"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Titan",
+  "d": "Tubi's on-demand video processing platform: parse, transcode (Zeus on FFmpeg, VMAF targets), package and encrypt, build manifests, find ad breaks with AI, QA, then deliver over several CDNs.",
+  "ch": "video-basics",
+  "m": [
+   "Titan"
+  ]
+ },
+ {
+  "t": "Streaming",
+  "d": "Playing media while it downloads, instead of downloading the whole file first.",
+  "ch": "adaptive-streaming",
+  "m": [],
+  "ci": true
+ },
+ {
+  "t": "Progressive download",
+  "d": "Playing a single file (an MP4) over HTTP from start to finish. Simple, but one fixed quality: no switching when the network changes.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "progressive"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Adaptive streaming",
+  "d": "Encoding the content at several qualities, cutting each into short segments, and letting the player choose segment by segment. HLS and DASH are the two adaptive streaming protocols.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "adaptive streaming",
+   "adaptive stream",
+   "adaptive streams"
+  ],
+  "ci": true
+ },
+ {
+  "t": "ABR",
+  "full": "Adaptive bitrate",
+  "d": "Adaptive bitrate: the player's logic for choosing which quality to download next, based on measured bandwidth and how much video is buffered. In ExoPlayer: AdaptiveTrackSelection with DefaultBandwidthMeter.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "ABR"
+  ]
+ },
+ {
+  "t": "Manifest",
+  "d": "The small text file a player reads first. It lists the available qualities, languages and the addresses of every segment. HLS calls it a playlist (.m3u8); DASH calls it an MPD (.mpd).",
+  "ch": "adaptive-streaming",
+  "m": [
+   "manifest",
+   "manifests"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Segment",
+  "d": "A short piece of media (usually 2–6 seconds) downloaded as its own file. Each starts with a keyframe so the player can switch quality between segments.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "segment",
+   "segments"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Rendition / Representation / Variant",
+  "d": "One version of the same content at a particular resolution and bitrate (720p at 3 Mbps, 1080p at 6 Mbps…). HLS says variant, DASH says Representation; ExoPlayer calls it a track.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "rendition",
+   "renditions",
+   "variant",
+   "variants",
+   "Representation",
+   "Representations"
+  ]
+ },
+ {
+  "t": "Ladder",
+  "d": "The full set of renditions a title is encoded at, from lowest to highest, like rungs on a ladder.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "ladder",
+   "bitrate ladder",
+   "ABR ladder"
+  ],
+  "ci": true
+ },
+ {
+  "t": "HLS",
+  "full": "HTTP Live Streaming",
+  "d": "HTTP Live Streaming, Apple's adaptive streaming protocol (2009) and the most widely used. Text playlists (.m3u8) point to segments.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "HLS"
+  ]
+ },
+ {
+  "t": "Multivariant playlist",
+  "d": "The top-level HLS playlist (once called the master playlist). It lists every variant with its bandwidth, resolution and codecs, plus audio and caption options.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "multivariant playlist",
+   "master playlist"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Media playlist",
+  "d": "An HLS playlist for one variant: the list of its segments with durations.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "media playlist",
+   "media playlists"
+  ],
+  "ci": true
+ },
+ {
+  "t": "DASH",
+  "full": "Dynamic Adaptive Streaming over HTTP",
+  "d": "Dynamic Adaptive Streaming over HTTP, the international (MPEG) standard for adaptive streaming. Uses an XML manifest called an MPD.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "DASH",
+   "MPEG-DASH"
+  ]
+ },
+ {
+  "t": "MPD",
+  "full": "Media Presentation Description",
+  "d": "Media Presentation Description: the DASH manifest, an XML file of Periods → AdaptationSets → Representations.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "MPD",
+   "MPDs"
+  ]
+ },
+ {
+  "t": "Period",
+  "d": "A chapter of a DASH presentation with its own set of tracks; ads are often separate Periods. In Media3, a Timeline.Period is a piece of a playlist item.",
+  "ch": "adaptive-streaming",
+  "m": []
+ },
+ {
+  "t": "AdaptationSet",
+  "d": "A DASH group of interchangeable Representations of one kind (all video qualities, or all English audio). ABR only switches inside one.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "AdaptationSet",
+   "AdaptationSets"
+  ]
+ },
+ {
+  "t": "SmoothStreaming",
+  "d": "Microsoft's older adaptive protocol (.ism). Media3 still supports it, but it's rare today.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "SmoothStreaming",
+   "Smooth Streaming"
+  ]
+ },
+ {
+  "t": "CMAF",
+  "full": "Common Media Application Format",
+  "d": "Common Media Application Format: a set of fMP4 rules so HLS and DASH can share the very same segments, halving storage and CDN cache.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "CMAF"
+  ]
+ },
+ {
+  "t": "Byte range",
+  "d": "Asking a server for only part of a file (an HTTP Range request). Lets one big file act as many segments.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "byte range",
+   "byte ranges",
+   "byte-range"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Bandwidth",
+  "d": "How much data per second the network can deliver right now. ExoPlayer estimates it from recent downloads.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "bandwidth"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Bandwidth fraction",
+  "d": "The share of the bandwidth estimate ABR may use (0.7 by default in ExoPlayer), leaving headroom for errors in the estimate.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "bandwidth fraction"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Chunkless preparation",
+  "d": "ExoPlayer's HLS shortcut: start from the multivariant playlist alone instead of downloading a segment first, for a faster start. Captions muxed into the video that aren't declared in the playlist get missed.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "chunkless preparation"
+  ],
+  "ci": true
+ },
+ {
+  "t": "CDN",
+  "full": "Content delivery network",
+  "d": "Content delivery network: thousands of servers near viewers that cache manifests and segments, so millions of people don't all hit Fox's origin. Fox spreads traffic across several (multi-CDN).",
+  "ch": "fox-playback-map",
+  "m": [
+   "CDN",
+   "CDNs",
+   "multi-CDN"
+  ]
+ },
+ {
+  "t": "Origin",
+  "d": "The server that holds the master copy of the stream; CDNs fetch from it and cache what they get.",
+  "ch": "adaptive-streaming",
+  "m": [
+   "origin server",
+   "origins"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Packager",
+  "d": "Software that cuts encoded video into segments, encrypts them for DRM and writes HLS/DASH manifests (e.g. Shaka Packager, AWS MediaPackage).",
+  "ch": "adaptive-streaming",
+  "m": [
+   "packager",
+   "packaging"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Content steering",
+  "d": "A way for a server to tell players which CDN (pathway) to use, and change it mid-stream. In HLS it's #EXT-X-CONTENT-STEERING; Media3 supports it from 1.11.",
+  "ch": "errors-resilience",
+  "m": [
+   "content steering",
+   "Content Steering",
+   "pathway cloning",
+   "Pathway Cloning"
+  ]
+ },
+ {
+  "t": "CMCD",
+  "full": "Common Media Client Data",
+  "d": "Common Media Client Data: facts the player attaches to every segment request (buffer level, bitrate, session ID…) so the CDN can match its logs to your QoE data and help players about to stall.",
+  "ch": "qoe-analytics",
+  "m": [
+   "CMCD"
+  ]
+ },
+ {
+  "t": "HTTP/2 / HTTP/3",
+  "d": "Newer versions of the web protocol that reuse connections better. HTTP/3 runs over QUIC (UDP) and recovers faster on lossy mobile networks.",
+  "ch": "tracks-buffering",
+  "m": [
+   "HTTP/2",
+   "HTTP/3",
+   "QUIC"
+  ]
+ },
+ {
+  "t": "OkHttp / Cronet",
+  "d": "Two popular HTTP libraries an Android app can use for the player's downloads. OkHttp is from Square; Cronet is Chrome's network stack and supports HTTP/3.",
+  "ch": "tracks-buffering",
+  "m": [
+   "OkHttp",
+   "Cronet"
+  ]
+ },
+ {
+  "t": "Media3",
+  "d": "Google's Android media library family (androidx.media3), the successor to the old standalone ExoPlayer library. Includes ExoPlayer, UI components, MediaSession and more.",
+  "ch": "media3-architecture",
+  "m": [
+   "Media3",
+   "AndroidX Media3",
+   "Jetpack Media3"
+  ]
+ },
+ {
+  "t": "ExoPlayer",
+  "d": "The video player engine inside Media3: it downloads, buffers, picks quality, decrypts and decodes. Fox's and Tubi's Android players are built on it.",
+  "ch": "media3-architecture",
+  "m": [
+   "ExoPlayer"
+  ]
+ },
+ {
+  "t": "Player interface",
+  "d": "Media3's common Player API (play, pause, seek, playlist, tracks). ExoPlayer, MediaController and CastPlayer all implement it, so UI code works with any of them.",
+  "ch": "media3-architecture",
+  "m": []
+ },
+ {
+  "t": "MediaItem",
+  "d": "A description of what to play: the URL plus optional DRM, ads, subtitles, live settings and metadata.",
+  "ch": "media3-architecture",
+  "m": [
+   "MediaItem",
+   "MediaItems"
+  ]
+ },
+ {
+  "t": "MediaSource",
+  "d": "The ExoPlayer object that loads one MediaItem: DashMediaSource, HlsMediaSource, ProgressiveMediaSource and so on.",
+  "ch": "media3-architecture",
+  "m": [
+   "MediaSource",
+   "MediaSources"
+  ]
+ },
+ {
+  "t": "Renderer",
+  "d": "The ExoPlayer component that turns samples into output: the video renderer drives a decoder onto the screen, the audio renderer feeds the speaker, the text renderer produces captions.",
+  "ch": "media3-architecture",
+  "m": [
+   "renderer",
+   "renderers",
+   "Renderer",
+   "Renderers"
+  ]
+ },
+ {
+  "t": "Timeline",
+  "d": "Media3's map of the playlist: windows (one per item) and periods (with ad groups). For live streams it updates every time the manifest refreshes.",
+  "ch": "ads",
+  "m": [
+   "Timeline"
+  ]
+ },
+ {
+  "t": "Track",
+  "d": "One audio, video or text stream the player can choose, e.g. 1080p video, Spanish audio or English captions.",
+  "ch": "tracks-buffering",
+  "m": [],
+  "ci": true
+ },
+ {
+  "t": "Tracks API",
+  "d": "Media3's description of all tracks in the current item, grouped into Tracks.Group, with which ones are supported and selected.",
+  "ch": "tracks-buffering",
+  "m": [
+   "Tracks.Group"
+  ]
+ },
+ {
+  "t": "TrackSelector",
+  "d": "The component that decides which tracks to play from your preferences and the device's abilities (DefaultTrackSelector).",
+  "ch": "tracks-buffering",
+  "m": [
+   "TrackSelector",
+   "DefaultTrackSelector"
+  ]
+ },
+ {
+  "t": "TrackSelectionParameters",
+  "d": "Your rules for picking tracks: max resolution, preferred languages, captions on or off, overrides.",
+  "ch": "tracks-buffering",
+  "m": [
+   "TrackSelectionParameters"
+  ]
+ },
+ {
+  "t": "Track override",
+  "d": "Forcing a specific track (\"always 720p\"), which turns off ABR for that type until you clear it.",
+  "ch": "tracks-buffering",
+  "m": [
+   "TrackSelectionOverride",
+   "track override",
+   "track overrides"
+  ]
+ },
+ {
+  "t": "LoadControl",
+  "d": "The component that decides how much media to buffer and when playback may start (DefaultLoadControl).",
+  "ch": "tracks-buffering",
+  "m": [
+   "LoadControl"
+  ]
+ },
+ {
+  "t": "DefaultLoadControl",
+  "d": "ExoPlayer's standard buffering policy: buffer up to 50 s, start after 1 s, resume after a stall at 2 s (Media3 1.6+).",
+  "ch": "tracks-buffering",
+  "m": [
+   "DefaultLoadControl"
+  ]
+ },
+ {
+  "t": "Buffer",
+  "d": "Video already downloaded but not yet shown. A bigger buffer survives network dips; a full one means the player stops downloading for a while.",
+  "ch": "tracks-buffering",
+  "m": [
+   "buffer",
+   "buffered"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Rebuffering",
+  "d": "When playback stops because the buffer ran empty and the spinner appears. The thing viewers hate most.",
+  "ch": "qoe-analytics",
+  "m": [
+   "rebuffer",
+   "rebuffers",
+   "rebuffering",
+   "stall",
+   "stalls"
+  ],
+  "ci": true
+ },
+ {
+  "t": "bufferForPlaybackMs",
+  "d": "How much media must be buffered before playback starts or resumes after a seek: 1 s by default since Media3 1.6 (2.5 s before). A key start-up-time knob.",
+  "ch": "tracks-buffering",
+  "m": [
+   "bufferForPlaybackMs"
+  ]
+ },
+ {
+  "t": "BandwidthMeter",
+  "d": "ExoPlayer's estimate of network speed, updated after each download (DefaultBandwidthMeter).",
+  "ch": "adaptive-streaming",
+  "m": [
+   "BandwidthMeter",
+   "DefaultBandwidthMeter"
+  ]
+ },
+ {
+  "t": "DataSource",
+  "d": "ExoPlayer's abstraction for reading bytes from anywhere: HTTP, files, cache. Swap the factory to change network stack or add headers.",
+  "ch": "tracks-buffering",
+  "m": [
+   "DataSource",
+   "DataSource.Factory"
+  ]
+ },
+ {
+  "t": "Cache",
+  "d": "Saved copies of downloaded media on disk (SimpleCache), so replays and preloads don't download twice.",
+  "ch": "tracks-buffering",
+  "m": [
+   "SimpleCache"
+  ]
+ },
+ {
+  "t": "Looper / main thread",
+  "d": "Android runs UI code on one main thread with a message loop (Looper). The player must be used from one thread, usually main; heavy work there causes jank and ANRs.",
+  "ch": "media3-architecture",
+  "m": [
+   "main thread",
+   "Looper",
+   "application looper"
+  ]
+ },
+ {
+  "t": "Playback thread",
+  "d": "ExoPlayer's own background thread where loading and decoding coordination happen, so your UI thread stays free.",
+  "ch": "media3-architecture",
+  "m": [
+   "playback thread"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Listener",
+  "d": "A callback object you register to be told about events (Player.Listener: state changes, errors, tracks…).",
+  "ch": "player-lifecycle",
+  "m": [
+   "Player.Listener"
+  ]
+ },
+ {
+  "t": "playWhenReady",
+  "d": "The user's wish to play (set by play()/pause()). Not the same as actually playing: the player may still be buffering.",
+  "ch": "player-lifecycle",
+  "m": [
+   "playWhenReady"
+  ]
+ },
+ {
+  "t": "isPlaying",
+  "d": "True only when the player is READY, playWhenReady is true and nothing suppresses playback. Use it for the play/pause icon and analytics.",
+  "ch": "player-lifecycle",
+  "m": [
+   "isPlaying"
+  ]
+ },
+ {
+  "t": "Player states",
+  "d": "ExoPlayer is always in one of four states: IDLE (nothing loaded), BUFFERING (waiting for data), READY (can play), ENDED (finished).",
+  "ch": "player-lifecycle",
+  "m": [
+   "STATE_IDLE",
+   "STATE_BUFFERING",
+   "STATE_READY",
+   "STATE_ENDED"
+  ]
+ },
+ {
+  "t": "Seek",
+  "d": "Jumping to another position in the video. The player must load from the keyframe before the new position.",
+  "ch": "player-lifecycle",
+  "m": [
+   "seek",
+   "seeking",
+   "seeks"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Scrubbing",
+  "d": "Dragging the progress bar to search through a video while frames update. Media3's scrubbing mode makes this smoother.",
+  "ch": "video-surfaces",
+  "m": [
+   "scrubbing",
+   "scrub"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Memory leak",
+  "d": "Objects that are no longer needed but can't be freed because something still points at them, e.g. a player holding a closed Activity. Leaks eventually cause OutOfMemoryError.",
+  "ch": "player-lifecycle",
+  "m": [
+   "memory leak",
+   "memory leaks",
+   "leak",
+   "leaks",
+   "leaked"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Lifecycle",
+  "d": "Android's sequence of Activity states (created, started, resumed, paused, stopped, destroyed). The player must be created and released at the right points.",
+  "ch": "player-lifecycle",
+  "m": [
+   "lifecycle"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Activity",
+  "d": "One screen of an Android app with its own lifecycle. The video player screen is usually an Activity.",
+  "ch": "player-lifecycle",
+  "m": []
+ },
+ {
+  "t": "ViewModel",
+  "d": "An Android component that keeps screen state alive across rotations. The course keeps the ExoPlayer in one.",
+  "ch": "player-lifecycle",
+  "m": [
+   "ViewModel"
+  ]
+ },
+ {
+  "t": "Coroutine / Flow",
+  "d": "Kotlin's tools for asynchronous code: coroutines run work without blocking threads, Flows deliver a stream of values over time.",
+  "ch": "player-lifecycle",
+  "m": [
+   "coroutine",
+   "coroutines",
+   "Flow",
+   "StateFlow"
+  ]
+ },
+ {
+  "t": "Jetpack Compose",
+  "d": "Android's modern UI toolkit: you describe the UI in Kotlin functions (composables) instead of XML layouts.",
+  "ch": "video-surfaces",
+  "m": [
+   "Compose",
+   "Jetpack Compose",
+   "composable",
+   "composables"
+  ]
+ },
+ {
+  "t": "MVI",
+  "full": "Model-View-Intent",
+  "d": "Model-View-Intent: an app architecture where the UI sends intents (actions), a single state object comes back, and the screen just draws that state. The course's player app uses it.",
+  "ch": "player-lifecycle",
+  "m": [
+   "MVI"
+  ]
+ },
+ {
+  "t": "Garbage collection",
+  "d": "The runtime automatically freeing memory nobody uses any more. When memory is nearly full it runs constantly and pauses all threads, which drops video frames.",
+  "ch": "tracks-buffering",
+  "m": [
+   "garbage collection",
+   "garbage-collects",
+   "GC"
+  ]
+ },
+ {
+  "t": "Java heap",
+  "d": "The memory pool for an app's Kotlin/Java objects, capped per app well below the device's RAM (96 MB on an old Fire TV Stick).",
+  "ch": "tracks-buffering",
+  "m": [
+   "Java heap",
+   "heap"
+  ]
+ },
+ {
+  "t": "heapgrowthlimit",
+  "d": "dalvik.vm.heapgrowthlimit: the maximum Java heap an app gets without largeHeap.",
+  "ch": "tracks-buffering",
+  "m": [
+   "heapgrowthlimit"
+  ]
+ },
+ {
+  "t": "OutOfMemoryError",
+  "d": "The crash you get when the Java heap is full and nothing more can be freed.",
+  "ch": "tracks-buffering",
+  "m": [
+   "OutOfMemoryError",
+   "OOM"
+  ]
+ },
+ {
+  "t": "Format",
+  "d": "Media3's description of one track: MIME type, codec string, resolution, bitrate, frame rate, language and more.",
+  "ch": "tracks-buffering",
+  "m": []
+ },
+ {
+  "t": "PreloadManager",
+  "d": "Media3 tool that prepares and partly buffers the items around the one being watched (feeds, next episode), so they start instantly (DefaultPreloadManager).",
+  "ch": "performance",
+  "m": [
+   "PreloadManager",
+   "DefaultPreloadManager"
+  ]
+ },
+ {
+  "t": "Surface",
+  "d": "A piece of graphics memory something draws into. The video decoder needs its own Surface to put frames on.",
+  "ch": "video-surfaces",
+  "m": [
+   "Surface",
+   "surface"
+  ]
+ },
+ {
+  "t": "SurfaceView",
+  "d": "A view that punches a hole in your UI and lets the video draw on its own layer underneath. Efficient, supports secure DRM and HDR: the default choice.",
+  "ch": "video-surfaces",
+  "m": [
+   "SurfaceView"
+  ]
+ },
+ {
+  "t": "TextureView",
+  "d": "A view that copies each video frame into your app's UI. Flexible (rotate, fade, animate) but costs more battery and can't show DRM L1 or HDR content.",
+  "ch": "video-surfaces",
+  "m": [
+   "TextureView"
+  ]
+ },
+ {
+  "t": "SurfaceFlinger",
+  "d": "The Android system service that combines all on-screen layers (status bar, your app, the video) into the final picture.",
+  "ch": "video-surfaces",
+  "m": [
+   "SurfaceFlinger"
+  ]
+ },
+ {
+  "t": "PlayerView",
+  "d": "Media3's ready-made View that combines the video surface, controls, subtitles and ad overlay.",
+  "ch": "video-surfaces",
+  "m": [
+   "PlayerView"
+  ]
+ },
+ {
+  "t": "PlayerSurface / ContentFrame",
+  "d": "Media3's Compose building blocks for showing video: PlayerSurface is the raw surface, ContentFrame adds aspect ratio, a shutter and artwork.",
+  "ch": "video-surfaces",
+  "m": [
+   "PlayerSurface",
+   "ContentFrame"
+  ]
+ },
+ {
+  "t": "Aspect ratio",
+  "d": "Width divided by height of the picture: 16:9 for TV, 9:16 for vertical video.",
+  "ch": "video-surfaces",
+  "m": [
+   "aspect ratio"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Shutter",
+  "d": "A black (or poster) layer shown over the video area until the first frame arrives, so users don't see a flash of the previous video.",
+  "ch": "video-surfaces",
+  "m": [
+   "shutter"
+  ],
+  "ci": true
+ },
+ {
+  "t": "VOD",
+  "full": "Video on demand",
+  "d": "Video on demand: content that already exists in full (films, episodes, replays). You can seek anywhere.",
+  "ch": "live-streaming",
+  "m": [
+   "VOD"
+  ]
+ },
+ {
+  "t": "Live stream",
+  "d": "Video created as you watch. Only a recent window exists, and the manifest keeps updating with new segments.",
+  "ch": "live-streaming",
+  "m": [
+   "live stream",
+   "live streams",
+   "livestream"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Live window",
+  "d": "The stretch of a live stream that's currently available to play; older media drops out of it.",
+  "ch": "live-streaming",
+  "m": [
+   "live window"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Live edge",
+  "d": "The newest available moment in a live stream: as close to real time as the player can get.",
+  "ch": "live-streaming",
+  "m": [
+   "live edge"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Live offset",
+  "d": "How far behind real time the viewer is (player.currentLiveOffset). The player aims for a target live offset.",
+  "ch": "live-streaming",
+  "m": [
+   "live offset",
+   "target live offset",
+   "target offset"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Latency",
+  "d": "Delay. In live video: how many seconds the stream on your screen trails the real event. Fox's Super Bowl LIX stream was about 1 s ahead of over-the-air TV.",
+  "ch": "live-streaming",
+  "m": [
+   "latency"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Glass-to-glass",
+  "d": "Total latency from the camera lens to the viewer's screen.",
+  "ch": "live-streaming",
+  "m": [
+   "glass-to-glass"
+  ],
+  "ci": true
+ },
+ {
+  "t": "LL-HLS",
+  "full": "Low-Latency HLS",
+  "d": "Low-Latency HLS: Apple's extensions (partial segments, preload hints, blocking playlist reloads) that cut live delay to a few seconds.",
+  "ch": "live-streaming",
+  "m": [
+   "LL-HLS",
+   "Low-Latency HLS"
+  ]
+ },
+ {
+  "t": "DVR",
+  "d": "Recording and rewinding live TV. Cloud DVR keeps the recordings on the server; a DVR window lets you seek back within a live stream.",
+  "ch": "live-streaming",
+  "m": [
+   "DVR",
+   "cloud DVR",
+   "DVR window"
+  ]
+ },
+ {
+  "t": "Target duration",
+  "d": "The longest segment allowed in an HLS playlist (#EXT-X-TARGETDURATION). Live players start about 3× this from the end by default.",
+  "ch": "live-streaming",
+  "m": [
+   "target duration"
+  ],
+  "ci": true
+ },
+ {
+  "t": "LivePlaybackSpeedControl",
+  "d": "ExoPlayer's trick of playing live streams very slightly faster or slower (e.g. 0.97–1.03×) to hold the target live offset without visible jumps.",
+  "ch": "live-streaming",
+  "m": [
+   "LivePlaybackSpeedControl",
+   "DefaultLivePlaybackSpeedControl"
+  ]
+ },
+ {
+  "t": "BehindLiveWindowException",
+  "d": "Error 1002: playback fell so far behind that its position left the live window. Fix: jump back to live with seekToDefaultPosition() and prepare().",
+  "ch": "live-streaming",
+  "m": [
+   "BehindLiveWindowException",
+   "ERROR_CODE_BEHIND_LIVE_WINDOW"
+  ]
+ },
+ {
+  "t": "Linear channel",
+  "d": "A TV-style channel that plays a continuous schedule, like broadcast. FAST channels are free, ad-supported linear channels.",
+  "ch": "live-streaming",
+  "m": [
+   "linear channel",
+   "linear channels",
+   "FAST channel",
+   "FAST channels"
+  ]
+ },
+ {
+  "t": "Multiview",
+  "d": "Watching several games or feeds on one screen at once. Either the server combines them into one stream or the device runs several players.",
+  "ch": "live-streaming",
+  "m": [
+   "multiview",
+   "Multiview"
+  ]
+ },
+ {
+  "t": "CSAI",
+  "full": "Client-side ad insertion",
+  "d": "Client-side ad insertion: the app fetches ads itself and switches between the content and the ad. Used by Tubi's VOD player and the course (IMA).",
+  "ch": "ads",
+  "m": [
+   "CSAI"
+  ]
+ },
+ {
+  "t": "SSAI",
+  "full": "Server-side ad insertion",
+  "d": "Server-side ad insertion: a server stitches ads into the video stream itself, so the player plays one continuous stream. Standard for live sports; Fox's live streams use it.",
+  "ch": "ads",
+  "m": [
+   "SSAI"
+  ]
+ },
+ {
+  "t": "SGAI",
+  "full": "Server-guided ad insertion",
+  "d": "Server-guided ad insertion: the shared manifest marks where ads go and the player fetches personalised ads into those slots (HLS interstitials).",
+  "ch": "ads",
+  "m": [
+   "SGAI"
+  ]
+ },
+ {
+  "t": "DAI",
+  "full": "Dynamic ad insertion",
+  "d": "Dynamic ad insertion: usually means the same as SSAI. Google's server-side product is called IMA DAI.",
+  "ch": "ads",
+  "m": [
+   "DAI"
+  ]
+ },
+ {
+  "t": "Ad break",
+  "d": "A slot where ads play: pre-roll (before), mid-roll (during) or post-roll (after) the content.",
+  "ch": "ads",
+  "m": [
+   "ad break",
+   "ad breaks",
+   "pre-roll",
+   "pre-rolls",
+   "mid-roll",
+   "mid-rolls",
+   "post-roll",
+   "post-rolls"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Ad pod",
+  "d": "Several ads played back to back in one break (\"Ad 1 of 3\").",
+  "ch": "ads",
+  "m": [
+   "ad pod",
+   "ad pods"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Ad tag",
+  "d": "A URL that returns ad instructions (VAST or VMAP XML) for the player.",
+  "ch": "ads",
+  "m": [
+   "ad tag",
+   "ad tags"
+  ],
+  "ci": true
+ },
+ {
+  "t": "VAST",
+  "full": "Video Ad Serving Template",
+  "d": "Video Ad Serving Template, the IAB's XML format describing one ad: video files, tracking URLs and click-through link.",
+  "ch": "ads",
+  "m": [
+   "VAST"
+  ]
+ },
+ {
+  "t": "VMAP",
+  "full": "Video Multiple Ad Playlist",
+  "d": "Video Multiple Ad Playlist, the IAB's XML schedule saying when ad breaks happen in a piece of content.",
+  "ch": "ads",
+  "m": [
+   "VMAP"
+  ]
+ },
+ {
+  "t": "IAB",
+  "full": "Interactive Advertising Bureau",
+  "d": "Interactive Advertising Bureau: the industry body (via IAB Tech Lab) that writes the VAST, VMAP and Open Measurement standards.",
+  "ch": "ads",
+  "m": [
+   "IAB",
+   "IAB Tech Lab"
+  ]
+ },
+ {
+  "t": "IMA",
+  "full": "Interactive Media Ads",
+  "d": "Google's Interactive Media Ads SDK. Media3's IMA extension uses it for client-side ads and for IMA DAI server-side ads.",
+  "ch": "ads",
+  "m": [
+   "IMA",
+   "ImaAdsLoader"
+  ]
+ },
+ {
+  "t": "Beacon",
+  "d": "A tiny HTTP request the player (or server) sends to report that something happened: an ad impression, a quartile, a rebuffer. Advertisers pay based on ad beacons.",
+  "ch": "ads",
+  "m": [
+   "beacon",
+   "beacons",
+   "beaconing"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Impression",
+  "d": "The ad-industry event \"this ad started showing\": the unit advertisers pay for.",
+  "ch": "ads",
+  "m": [
+   "impression",
+   "impressions"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Quartile",
+  "d": "Ad progress checkpoints reported by beacons: start, 25%, 50%, 75% and complete.",
+  "ch": "ads",
+  "m": [
+   "quartile",
+   "quartiles"
+  ],
+  "ci": true
+ },
+ {
+  "t": "SCTE-35",
+  "d": "The broadcast standard for marking ad-break opportunities in a live stream. Carried as cue tags in HLS or events in DASH.",
+  "ch": "ads",
+  "m": [
+   "SCTE-35",
+   "cue point",
+   "cue points",
+   "ad cue",
+   "ad cues"
+  ]
+ },
+ {
+  "t": "Discontinuity",
+  "d": "A break in the timestamps of a stream, e.g. where a stitched ad from a different encoder begins (#EXT-X-DISCONTINUITY in HLS).",
+  "ch": "ads",
+  "m": [
+   "discontinuity",
+   "discontinuities"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Snapback",
+  "d": "Making a user watch an ad they skipped over by seeking, before continuing at the point they sought to.",
+  "ch": "ads",
+  "m": [
+   "snapback"
+  ],
+  "ci": true
+ },
+ {
+  "t": "HLS interstitials",
+  "d": "Apple's SGAI format: ad slots marked with #EXT-X-DATERANGE CLASS=\"com.apple.hls.interstitial\". Media3 supports them from 1.6 (live and asset lists from 1.8).",
+  "ch": "ads",
+  "m": [
+   "HLS interstitials",
+   "interstitial",
+   "interstitials"
+  ]
+ },
+ {
+  "t": "AdsLoader",
+  "d": "Media3 interface that fetches ads and tells AdsMediaSource where they go. ImaAdsLoader wraps Google IMA; Tubi built its own on its ads SDK.",
+  "ch": "ads",
+  "m": [
+   "AdsLoader"
+  ]
+ },
+ {
+  "t": "AdsMediaSource",
+  "d": "Media3's wrapper that splices ads into the content's timeline, so the player knows when an ad is playing.",
+  "ch": "ads",
+  "m": [
+   "AdsMediaSource"
+  ]
+ },
+ {
+  "t": "AdPlaybackState",
+  "d": "Media3 object describing ad groups, their positions and which have played. Drives ad markers and isPlayingAd.",
+  "ch": "ads",
+  "m": [
+   "AdPlaybackState"
+  ]
+ },
+ {
+  "t": "Ad decision server",
+  "full": "ADS",
+  "d": "The server that decides which ads a viewer should see for each break (Google Ad Manager, FreeWheel…).",
+  "ch": "ads",
+  "m": [
+   "ad decision server"
+  ],
+  "ci": true
+ },
+ {
+  "t": "OM SDK",
+  "full": "Open Measurement SDK",
+  "d": "Open Measurement SDK: the IAB standard that lets third parties check that ads were really visible. Overlays on top of an ad must be registered as friendly obstructions.",
+  "ch": "ads",
+  "m": [
+   "OM SDK",
+   "Open Measurement",
+   "OMID"
+  ]
+ },
+ {
+  "t": "MediaTailor",
+  "d": "AWS service that assembles linear channels and stitches personalised ads into streams (SSAI). FOX One uses it.",
+  "ch": "ads",
+  "m": [
+   "MediaTailor",
+   "AWS Elemental MediaTailor"
+  ]
+ },
+ {
+  "t": "DRM",
+  "full": "Digital rights management",
+  "d": "Digital rights management: encryption plus rules that stop people copying or recording paid video, even after they're allowed to watch it.",
+  "ch": "drm",
+  "m": [
+   "DRM"
+  ]
+ },
+ {
+  "t": "Widevine",
+  "d": "Google's DRM system, built into every Android device, Chrome and most TVs. The one Fox's Android player uses.",
+  "ch": "drm",
+  "m": [
+   "Widevine"
+  ]
+ },
+ {
+  "t": "Widevine L1 / L3",
+  "d": "Widevine security levels. L1: decryption and decoding happen inside secure hardware (needed for HD/4K). L3: software only, often limited to SD. (L2 is a rare in-between.)",
+  "ch": "drm",
+  "m": [
+   "L1",
+   "L3",
+   "Widevine L1",
+   "Widevine L3"
+  ]
+ },
+ {
+  "t": "PlayReady",
+  "d": "Microsoft's DRM system; available on Fire TV and Android TV alongside Widevine.",
+  "ch": "drm",
+  "m": [
+   "PlayReady"
+  ]
+ },
+ {
+  "t": "FairPlay",
+  "d": "Apple's DRM system for iPhone, Apple TV and Safari. Fox packages content for it alongside Widevine and PlayReady.",
+  "ch": "drm",
+  "m": [
+   "FairPlay"
+  ]
+ },
+ {
+  "t": "License",
+  "d": "The DRM response that unlocks a video on one device: the decryption key plus rules (how long, which resolution, HDCP required).",
+  "ch": "drm",
+  "m": [
+   "license",
+   "licenses",
+   "licence"
+  ],
+  "ci": true
+ },
+ {
+  "t": "License server",
+  "d": "The server that hands out DRM licenses after checking the viewer is entitled. Run by the content owner or a DRM vendor in front of Google's Widevine service.",
+  "ch": "drm",
+  "m": [
+   "license server",
+   "license servers",
+   "license proxy"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Content key",
+  "d": "The secret AES key that encrypts the video. It travels only inside a license, readable only by the device's DRM module.",
+  "ch": "drm",
+  "m": [
+   "content key",
+   "content keys"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Key ID",
+  "d": "A public label saying which content key a stream needs. It's in the manifest; the key itself never is.",
+  "ch": "drm",
+  "m": [
+   "key ID",
+   "key IDs",
+   "KID"
+  ]
+ },
+ {
+  "t": "PSSH",
+  "full": "Protection System Specific Header",
+  "d": "Protection System Specific Header: a small box of DRM start-up data (key IDs, content ID) in the manifest or file. Not secret.",
+  "ch": "drm",
+  "m": [
+   "PSSH"
+  ]
+ },
+ {
+  "t": "CENC",
+  "full": "Common Encryption",
+  "d": "Common Encryption: one way of encrypting media that several DRM systems can unlock. Modes: cenc (AES-CTR) and cbcs (AES-CBC pattern, also used by FairPlay).",
+  "ch": "drm",
+  "m": [
+   "CENC",
+   "cenc",
+   "cbcs"
+  ]
+ },
+ {
+  "t": "ContentProtection",
+  "d": "The DASH manifest element saying a stream is DRM-protected, with the DRM system's ID and PSSH.",
+  "ch": "drm",
+  "m": [
+   "ContentProtection"
+  ]
+ },
+ {
+  "t": "CDM",
+  "full": "Content decryption module",
+  "d": "Content decryption module: the DRM component on the device that holds keys and decrypts. For Widevine L1 it runs in the TEE; Android exposes it through MediaDrm.",
+  "ch": "drm",
+  "m": [
+   "CDM"
+  ]
+ },
+ {
+  "t": "MediaDrm",
+  "d": "Android's API for the device's DRM system; ExoPlayer's DefaultDrmSessionManager uses it.",
+  "ch": "drm",
+  "m": [
+   "MediaDrm"
+  ]
+ },
+ {
+  "t": "TEE",
+  "full": "Trusted execution environment",
+  "d": "Trusted execution environment: a small isolated, secure area of the chip where keys and decrypted video stay. Even Android itself can't read it.",
+  "ch": "drm",
+  "m": [
+   "TEE"
+  ]
+ },
+ {
+  "t": "Secure decoder",
+  "d": "A hardware decoder that can handle DRM L1 content. There are very few (sometimes just one on a Fire TV), shared by every app on the device.",
+  "ch": "drm",
+  "m": [
+   "secure decoder",
+   "secure decoders"
+  ],
+  "ci": true
+ },
+ {
+  "t": "HDCP",
+  "full": "High-bandwidth Digital Content Protection",
+  "d": "High-bandwidth Digital Content Protection: encryption on the HDMI cable to a TV or monitor. DRM licenses can demand it before showing HD/4K.",
+  "ch": "drm",
+  "m": [
+   "HDCP"
+  ]
+ },
+ {
+  "t": "Key rotation",
+  "d": "Changing the content key every so often during a long live stream, so one leaked key doesn't unlock the whole event.",
+  "ch": "drm",
+  "m": [
+   "key rotation"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Clear content",
+  "d": "In DRM talk: media the player can read unencrypted (\"clear\"), whether or not it travelled over HTTPS.",
+  "ch": "drm",
+  "m": [
+   "clear content"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Entitlement",
+  "d": "Whether this user is allowed to watch this content (subscribed, right region, right device). Checked before the DRM license is granted.",
+  "ch": "drm",
+  "m": [
+   "entitlement",
+   "entitlements"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Captions / subtitles",
+  "d": "Text versions of the audio. Captions (closed captions, CC) include sounds and speaker names for deaf and hard-of-hearing viewers; subtitles usually translate dialogue only.",
+  "ch": "captions-a11y",
+  "m": [
+   "closed captions",
+   "closed captioning",
+   "subtitles"
+  ],
+  "ci": true
+ },
+ {
+  "t": "CEA-608 / CEA-708",
+  "d": "The US broadcast caption standards, carried inside the video stream itself. 608 is the older, simpler one; 708 adds styling and positioning.",
+  "ch": "captions-a11y",
+  "m": [
+   "CEA-608",
+   "CEA-708",
+   "608",
+   "708"
+  ]
+ },
+ {
+  "t": "WebVTT",
+  "d": "Web Video Text Tracks: a simple text caption format used by HLS and the web.",
+  "ch": "captions-a11y",
+  "m": [
+   "WebVTT",
+   "VTT"
+  ]
+ },
+ {
+  "t": "TTML / IMSC",
+  "d": "Timed Text Markup Language: an XML caption format with rich styling, common in DASH (IMSC1 is its streaming profile).",
+  "ch": "captions-a11y",
+  "m": [
+   "TTML",
+   "IMSC",
+   "IMSC1"
+  ]
+ },
+ {
+  "t": "SRT",
+  "d": "SubRip: the simplest subtitle file format, text with timestamps.",
+  "ch": "captions-a11y",
+  "m": [
+   "SRT",
+   "SubRip"
+  ]
+ },
+ {
+  "t": "Cue",
+  "d": "One caption on screen: some text, when it appears and disappears, and where.",
+  "ch": "captions-a11y",
+  "m": [
+   "caption cue",
+   "caption cues",
+   "cues"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Roll-up captions",
+  "d": "A CEA-608 style where lines appear at the bottom and scroll up, used for live news and sports. Pop-on (whole caption at once) and paint-on are the other styles.",
+  "ch": "captions-a11y",
+  "m": [
+   "roll-up",
+   "pop-on",
+   "paint-on"
+  ],
+  "ci": true
+ },
+ {
+  "t": "CVAA",
+  "full": "Twenty-First Century Communications and Video Accessibility Act",
+  "d": "Twenty-First Century Communications and Video Accessibility Act (2010): the US law behind the FCC's online captioning rules.",
+  "ch": "captions-a11y",
+  "m": [
+   "CVAA"
+  ]
+ },
+ {
+  "t": "FCC",
+  "full": "Federal Communications Commission",
+  "d": "Federal Communications Commission: the US regulator that enforces caption rules for TV and online video.",
+  "ch": "captions-a11y",
+  "m": [
+   "FCC"
+  ]
+ },
+ {
+  "t": "CaptioningManager",
+  "d": "Android system service holding the user's caption settings (on/off, language, size, colours).",
+  "ch": "captions-a11y",
+  "m": [
+   "CaptioningManager"
+  ]
+ },
+ {
+  "t": "Audio description",
+  "d": "An extra audio track narrating what's on screen for blind and low-vision viewers.",
+  "ch": "captions-a11y",
+  "m": [
+   "audio description"
+  ],
+  "ci": true
+ },
+ {
+  "t": "TalkBack",
+  "d": "Android's built-in screen reader for blind users. Fire TV's equivalent is VoiceView.",
+  "ch": "captions-a11y",
+  "m": [
+   "TalkBack",
+   "VoiceView"
+  ]
+ },
+ {
+  "t": "MediaSession",
+  "d": "How your player tells Android what's playing and accepts commands from outside the app: notification, lock screen, headphones, TV remote, Google Assistant, Bluetooth.",
+  "ch": "session-background",
+  "m": [
+   "MediaSession",
+   "MediaSessions"
+  ]
+ },
+ {
+  "t": "MediaController",
+  "d": "The client side of a MediaSession; it implements Player, so UI code can control a player living in a service.",
+  "ch": "session-background",
+  "m": [
+   "MediaController"
+  ]
+ },
+ {
+  "t": "MediaSessionService",
+  "d": "An Android service that keeps a player and session alive for background playback and shows the media notification.",
+  "ch": "session-background",
+  "m": [
+   "MediaSessionService"
+  ]
+ },
+ {
+  "t": "Foreground service",
+  "d": "An Android service the user knows is running (it shows a notification), so the system won't kill it. Needed for background playback.",
+  "ch": "session-background",
+  "m": [
+   "foreground service",
+   "foreground services"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Audio focus",
+  "d": "Android's rule that only one app plays audio at a time. Apps request focus; another app taking it means you pause or lower your volume (ducking).",
+  "ch": "session-background",
+  "m": [
+   "audio focus"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Ducking",
+  "d": "Briefly lowering your volume while something else (a navigation prompt) speaks.",
+  "ch": "session-background",
+  "m": [
+   "duck",
+   "ducking",
+   "ducks"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Wake lock",
+  "d": "A request that keeps the CPU (or Wi-Fi) awake while the screen is off, so background playback doesn't stall.",
+  "ch": "session-background",
+  "m": [
+   "wake lock",
+   "wake locks",
+   "wake-lock"
+  ],
+  "ci": true
+ },
+ {
+  "t": "PiP",
+  "full": "Picture-in-picture",
+  "d": "Picture-in-picture: the video keeps playing in a small floating window while the user does something else.",
+  "ch": "session-background",
+  "m": [
+   "PiP",
+   "picture-in-picture"
+  ]
+ },
+ {
+  "t": "Chromecast / Cast",
+  "d": "Google's system for sending video to a TV: the phone becomes a remote and the Chromecast streams from the CDN itself.",
+  "ch": "session-background",
+  "m": [
+   "Chromecast",
+   "Google Cast",
+   "Cast"
+  ]
+ },
+ {
+  "t": "CastPlayer",
+  "d": "Media3's Player that controls a Chromecast. Swap it with ExoPlayer when a Cast session starts or ends.",
+  "ch": "session-background",
+  "m": [
+   "CastPlayer"
+  ]
+ },
+ {
+  "t": "IPC",
+  "full": "Inter-process communication",
+  "d": "Inter-process communication: two apps or processes talking to each other. MediaSession uses it to talk to System UI.",
+  "ch": "session-background",
+  "m": [
+   "IPC"
+  ]
+ },
+ {
+  "t": "Android TV / Google TV",
+  "d": "Android for televisions. Google TV is the newer home-screen experience on top of Android TV.",
+  "ch": "tv-firetv",
+  "m": [
+   "Android TV",
+   "Google TV"
+  ]
+ },
+ {
+  "t": "Fire TV / Fire OS",
+  "d": "Amazon's streaming sticks and TVs. Fire OS is Amazon's version of Android without Google Play services (no Cast sender, no Play Billing).",
+  "ch": "tv-firetv",
+  "m": [
+   "Fire TV",
+   "Fire OS",
+   "Fire TV Stick",
+   "Fire TV Sticks"
+  ]
+ },
+ {
+  "t": "Google Play services",
+  "d": "Google's background system apps that provide sign-in, Cast, Play Billing and more on most Android phones. Missing on Fire TV.",
+  "ch": "tv-firetv",
+  "m": [
+   "Google Play services",
+   "Play services"
+  ]
+ },
+ {
+  "t": "D-pad",
+  "full": "Directional pad",
+  "d": "The up/down/left/right/centre buttons on a TV remote: the only way to navigate on TV, so every control must be reachable with them.",
+  "ch": "tv-firetv",
+  "m": [
+   "D-pad"
+  ]
+ },
+ {
+  "t": "Leanback",
+  "d": "Google's old TV UI library, now deprecated in favour of Compose for TV.",
+  "ch": "tv-firetv",
+  "m": [
+   "Leanback"
+  ]
+ },
+ {
+  "t": "Compose for TV",
+  "d": "Jetpack Compose components designed for TV and D-pad focus (androidx.tv).",
+  "ch": "tv-firetv",
+  "m": [
+   "Compose for TV"
+  ]
+ },
+ {
+  "t": "Tunneling",
+  "d": "A TV mode where the hardware syncs audio and video directly, using less CPU. Device support varies.",
+  "ch": "tv-firetv",
+  "m": [
+   "tunneling",
+   "tunneled playback"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Passthrough audio",
+  "d": "Sending Dolby audio straight over HDMI to a soundbar or receiver to decode, instead of decoding it on the stick.",
+  "ch": "tv-firetv",
+  "m": [
+   "passthrough"
+  ],
+  "ci": true
+ },
+ {
+  "t": "HDMI",
+  "d": "The cable standard connecting streaming sticks to TVs; carries video, audio and HDCP protection.",
+  "ch": "tv-firetv",
+  "m": [
+   "HDMI"
+  ]
+ },
+ {
+  "t": "Vega OS",
+  "d": "Amazon's Linux-based Fire TV operating system (late 2025 devices). Not Android: Android apps don't run on it.",
+  "ch": "tv-firetv",
+  "m": [
+   "Vega OS"
+  ]
+ },
+ {
+  "t": "Overscan",
+  "d": "TVs that crop the edges of the picture. TV apps keep important UI about 5% away from the edges.",
+  "ch": "tv-firetv",
+  "m": [
+   "overscan"
+  ],
+  "ci": true
+ },
+ {
+  "t": "QoE",
+  "full": "Quality of experience",
+  "d": "Quality of experience: how good playback feels to viewers, measured as start-up time, rebuffering, picture quality, errors and latency.",
+  "ch": "qoe-analytics",
+  "m": [
+   "QoE"
+  ]
+ },
+ {
+  "t": "QoS",
+  "full": "Quality of service",
+  "d": "Quality of service: network and server-side measures (throughput, error rates). QoE is how those feel to the viewer.",
+  "ch": "qoe-analytics",
+  "m": [
+   "QoS"
+  ]
+ },
+ {
+  "t": "Startup time / VST",
+  "full": "Video start time",
+  "d": "Video start time: seconds from pressing play to the first frame. Fox got it to about 1 s for Super Bowl LIX.",
+  "ch": "qoe-analytics",
+  "m": [
+   "startup time",
+   "start-up time",
+   "VST",
+   "join time"
+  ]
+ },
+ {
+  "t": "Rebuffer ratio",
+  "d": "Share of watch time spent stalled: rebuffer time ÷ (play time + rebuffer time). Fox reported 0.5% for Super Bowl LIX.",
+  "ch": "qoe-analytics",
+  "m": [
+   "rebuffer ratio",
+   "rebuffering ratio",
+   "rebuffering rate"
+  ],
+  "ci": true
+ },
+ {
+  "t": "EBVS",
+  "full": "Exits before video start",
+  "d": "Exits before video start: viewers who gave up before the first frame appeared.",
+  "ch": "qoe-analytics",
+  "m": [
+   "EBVS"
+  ]
+ },
+ {
+  "t": "VSF / VPF",
+  "full": "Video start failure / Video playback failure",
+  "d": "Video start failure (an error before the first frame) and video playback failure (an error after it started).",
+  "ch": "qoe-analytics",
+  "m": [
+   "VSF",
+   "VPF"
+  ]
+ },
+ {
+  "t": "Conviva / Mux",
+  "d": "Commercial QoE analytics services that collect player events and turn them into dashboards. Fox's postings name both.",
+  "ch": "qoe-analytics",
+  "m": [
+   "Conviva",
+   "Mux",
+   "Mux Data"
+  ]
+ },
+ {
+  "t": "Nielsen",
+  "d": "The audience-measurement company whose ratings decide TV ad prices; streaming players report to it too.",
+  "ch": "qoe-analytics",
+  "m": [
+   "Nielsen"
+  ]
+ },
+ {
+  "t": "AnalyticsListener",
+  "d": "ExoPlayer's detailed event listener (loads, bandwidth, dropped frames, format changes), each event time-stamped.",
+  "ch": "qoe-analytics",
+  "m": [
+   "AnalyticsListener"
+  ]
+ },
+ {
+  "t": "EventLogger",
+  "d": "Media3 tool that prints every player event to logcat. The first thing to attach when debugging.",
+  "ch": "qoe-analytics",
+  "m": [
+   "EventLogger"
+  ]
+ },
+ {
+  "t": "PlaybackStats",
+  "d": "Media3's per-session QoE summary (join time, rebuffers, bitrate, dropped frames, errors) from PlaybackStatsListener.",
+  "ch": "qoe-analytics",
+  "m": [
+   "PlaybackStats",
+   "PlaybackStatsListener"
+  ]
+ },
+ {
+  "t": "Logcat",
+  "d": "Android's system log, read with Android Studio or adb logcat.",
+  "ch": "qoe-analytics",
+  "m": [
+   "logcat"
+  ],
+  "ci": true
+ },
+ {
+  "t": "adb",
+  "full": "Android Debug Bridge",
+  "d": "Android Debug Bridge: the command-line tool to talk to a connected device (install apps, read logs, run shell commands).",
+  "ch": "performance",
+  "m": [
+   "adb"
+  ]
+ },
+ {
+  "t": "PlaybackException",
+  "d": "Media3's error object; its errorCode is grouped by thousands: 1xxx general, 2xxx network/IO, 3xxx parsing, 4xxx decoding, 5xxx audio, 6xxx DRM.",
+  "ch": "errors-resilience",
+  "m": [
+   "PlaybackException"
+  ]
+ },
+ {
+  "t": "Retry / backoff",
+  "d": "Trying a failed request again after waiting, with the wait growing each time (backoff).",
+  "ch": "errors-resilience",
+  "m": [
+   "backoff",
+   "retry",
+   "retries",
+   "retried"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Jitter",
+  "d": "A small random delay added to retries so millions of devices don't retry at the exact same instant.",
+  "ch": "errors-resilience",
+  "m": [
+   "jitter"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Thundering herd",
+  "d": "Millions of clients doing the same thing at the same moment (opening the app at kickoff, retrying after an outage), overloading servers.",
+  "ch": "errors-resilience",
+  "m": [
+   "thundering herd",
+   "thundering-herd"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Kill switch",
+  "d": "A remote setting that turns a feature off instantly without shipping an app update.",
+  "ch": "errors-resilience",
+  "m": [
+   "kill switch",
+   "kill switches"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Remote config",
+  "d": "Settings an app downloads at launch so behaviour can change without a new release.",
+  "ch": "errors-resilience",
+  "m": [
+   "remote config"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Location fallback",
+  "d": "Switching automatically to a backup address (another CDN) when one fails. For DASH, ExoPlayer does it with multiple BaseURL entries, built into DefaultLoadErrorHandlingPolicy.",
+  "ch": "errors-resilience",
+  "m": [
+   "location fallback",
+   "BaseURL",
+   "BaseURLs"
+  ]
+ },
+ {
+  "t": "LoadErrorHandlingPolicy",
+  "d": "Decides whether ExoPlayer retries a failed download, how long to wait and when to give up or switch CDN.",
+  "ch": "errors-resilience",
+  "m": [
+   "LoadErrorHandlingPolicy",
+   "DefaultLoadErrorHandlingPolicy"
+  ]
+ },
+ {
+  "t": "ANR",
+  "full": "Application Not Responding",
+  "d": "Application Not Responding: Android's \"app isn't responding\" dialog, shown when the main thread is blocked too long (5 s for a key press).",
+  "ch": "performance",
+  "m": [
+   "ANR",
+   "ANRs"
+  ]
+ },
+ {
+  "t": "Jank",
+  "d": "Visible stutter when frames are drawn late (more than ~16 ms at 60 Hz).",
+  "ch": "performance",
+  "m": [
+   "jank",
+   "janky"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Dropped frames",
+  "d": "Video frames the player had to skip because they weren't ready in time.",
+  "ch": "performance",
+  "m": [
+   "dropped frames",
+   "dropped frame"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Perfetto",
+  "d": "Android's system-wide tracing tool: shows every thread, frame and system call on a timeline.",
+  "ch": "performance",
+  "m": [
+   "Perfetto"
+  ]
+ },
+ {
+  "t": "LeakCanary",
+  "d": "A debug library that detects memory leaks automatically and shows what's holding the leaked object.",
+  "ch": "performance",
+  "m": [
+   "LeakCanary"
+  ]
+ },
+ {
+  "t": "StrictMode",
+  "d": "Debug-build checks that flag disk or network work on the main thread before it becomes an ANR.",
+  "ch": "performance",
+  "m": [
+   "StrictMode"
+  ]
+ },
+ {
+  "t": "Macrobenchmark",
+  "d": "Jetpack library for measuring real app start-up and scrolling performance on a device.",
+  "ch": "performance",
+  "m": [
+   "Macrobenchmark"
+  ]
+ },
+ {
+  "t": "Baseline Profile",
+  "d": "A list of code compiled ahead of time when the app installs, so start-up and the play path are fast from the first launch.",
+  "ch": "performance",
+  "m": [
+   "Baseline Profile",
+   "Baseline Profiles"
+  ]
+ },
+ {
+  "t": "ApplicationExitInfo",
+  "d": "Android 11+ record of why your app's process died last time (ANR, crash, low memory), including the ANR trace.",
+  "ch": "performance",
+  "m": [
+   "ApplicationExitInfo"
+  ]
+ },
+ {
+  "t": "Play vitals",
+  "d": "Google Play Console's health dashboard (crash and ANR rates). Apps above the bad-behaviour thresholds can be shown less in the store.",
+  "ch": "performance",
+  "m": [
+   "Play vitals",
+   "Android vitals"
+  ]
+ },
+ {
+  "t": "R8",
+  "d": "The tool that shrinks and optimises an Android app's code for release builds.",
+  "ch": "performance",
+  "m": [
+   "R8",
+   "ProGuard"
+  ]
+ },
+ {
+  "t": "SDK",
+  "full": "Software development kit",
+  "d": "Software development kit: a library (plus docs and samples) other developers build on. Fox's player is an internal SDK used by several apps.",
+  "ch": "player-sdk",
+  "m": [
+   "SDK",
+   "SDKs"
+  ]
+ },
+ {
+  "t": "API",
+  "full": "Application programming interface",
+  "d": "Application programming interface: the functions and classes a library exposes for others to call.",
+  "ch": "player-sdk",
+  "m": [
+   "API",
+   "APIs"
+  ]
+ },
+ {
+  "t": "AAR",
+  "full": "Android Archive",
+  "d": "Android Archive: the packaged form of an Android library (code, resources, manifest, rules).",
+  "ch": "player-sdk",
+  "m": [
+   "AAR"
+  ]
+ },
+ {
+  "t": "Gradle",
+  "d": "The build system for Android apps and libraries.",
+  "ch": "player-sdk",
+  "m": [
+   "Gradle"
+  ]
+ },
+ {
+  "t": "Maven repository",
+  "d": "A server that hosts libraries by group, name and version so builds can download them.",
+  "ch": "player-sdk",
+  "m": [
+   "Maven",
+   "Maven repository"
+  ]
+ },
+ {
+  "t": "Semantic versioning",
+  "d": "Version numbers MAJOR.MINOR.PATCH: major = breaking change, minor = new features, patch = fixes.",
+  "ch": "player-sdk",
+  "m": [
+   "semantic versioning"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Binary compatibility",
+  "d": "Apps compiled against an older version of a library still run with the newer one without recompiling.",
+  "ch": "player-sdk",
+  "m": [
+   "binary compatibility",
+   "binary-compatibility-validator"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Explicit API mode",
+  "d": "Kotlin compiler mode that forces every public declaration to state its visibility and type, so the API never changes by accident.",
+  "ch": "player-sdk",
+  "m": [
+   "explicit API mode"
+  ],
+  "ci": true
+ },
+ {
+  "t": "@UnstableApi",
+  "d": "Media3's marker for APIs that may still change; using them requires an opt-in annotation.",
+  "ch": "player-sdk",
+  "m": [
+   "@UnstableApi",
+   "UnstableApi"
+  ]
+ },
+ {
+  "t": "Feature flag",
+  "d": "A switch in code (often remote-controlled) that turns a behaviour on for some users and off for others.",
+  "ch": "errors-resilience",
+  "m": [
+   "feature flag",
+   "feature flags"
+  ],
+  "ci": true
+ },
+ {
+  "t": "Canary mode",
+  "d": "From Media3 1.12: new optimisations shipped switched on behind feature flags, so regressions can be traced and disabled.",
+  "ch": "errors-resilience",
+  "m": [
+   "Canary mode"
+  ]
+ },
+ {
+  "t": "FOX One",
+  "d": "Fox's live-first streaming subscription (launched 21 Aug 2025): FOX, FOX News, FOX Sports and more, live and on demand, with cloud DVR and 4K.",
+  "ch": "fox-one-ready",
+  "m": [
+   "FOX One"
+  ]
+ },
+ {
+  "t": "Tubi",
+  "d": "Fox's free, ad-supported streaming service (110M monthly users). It streamed Super Bowl LIX for free in 2025.",
+  "ch": "fox-playback-map",
+  "m": [
+   "Tubi"
+  ]
+ },
+ {
+  "t": "Super Bowl",
+  "d": "The NFL championship game, the biggest single live-streaming event in the US. Fox carried LIV (2020), LVII (2023) and LIX (2025, on Tubi).",
+  "ch": "fox-playback-map",
+  "m": [
+   "Super Bowl"
+  ]
+ },
+ {
+  "t": "OTT / CTV",
+  "d": "Over-the-top: video delivered over the internet instead of cable or satellite. CTV (connected TV) means watching it on a TV through a stick or smart TV.",
+  "ch": "fox-playback-map",
+  "m": [
+   "OTT",
+   "CTV",
+   "connected TV"
+  ]
+ },
+ {
+  "t": "TV Everywhere",
+  "d": "Signing in to a streaming app with your cable or satellite TV provider account instead of buying a separate subscription.",
+  "ch": "fox-one-ready",
+  "m": [
+   "TV Everywhere",
+   "TV-provider"
+  ]
+ },
+ {
+  "t": "AWS Elemental",
+  "d": "Amazon Web Services' video tools: MediaLive (live encoding), MediaPackage (packaging and origin), MediaTailor (ads), MediaConvert (file encoding).",
+  "ch": "fox-playback-map",
+  "m": [
+   "MediaLive",
+   "MediaPackage",
+   "MediaConvert",
+   "MediaStore"
+  ]
+ },
+ {
+  "t": "Momento",
+  "d": "A cloud data service Fox's viewership beaconing ran on during Super Bowl LIX: about 2 million beacons per second, 25 billion during the game.",
+  "ch": "qoe-analytics",
+  "m": [
+   "Momento"
+  ]
+ },
+ {
+  "t": "AdRise",
+  "d": "Tubi's advertising platform, which Fox is extending to FOX One.",
+  "ch": "ads",
+  "m": [
+   "AdRise"
+  ]
+ },
+ {
+  "t": "Yospace",
+  "d": "A specialist SSAI vendor listed on Fox's technology page.",
+  "ch": "ads",
+  "m": [
+   "Yospace"
+  ]
+ },
+ {
+  "t": "Bitmovin",
+  "d": "A video-player company; Fox used Bitmovin Player on web and connected TVs for Super Bowl LIX.",
+  "ch": "fox-playback-map",
+  "m": [
+   "Bitmovin"
+  ]
+ },
+ {
+  "t": "Hydrolix",
+  "d": "A streaming log-analytics database Fox uses for CDN logs.",
+  "ch": "qoe-analytics",
+  "m": [
+   "Hydrolix"
+  ]
+ },
+ {
+  "t": "Skreens / Tessera",
+  "d": "The company and platform behind FOX One's multiview.",
+  "ch": "live-streaming",
+  "m": [
+   "Skreens",
+   "Tessera"
+  ]
+ },
+ {
+  "t": "Tempe",
+  "d": "The FOX Tech Center in Tempe, Arizona: Fox's all-IP broadcast and streaming facility where live feeds arrive.",
+  "ch": "fox-playback-map",
+  "m": [
+   "Tempe"
+  ]
+ },
+ {
+  "t": "Udemy course",
+  "d": "\"Android Media Playback with Media3 ExoPlayer\", the video course this academy builds on; its code is the composexy/Movies repo (Media3 1.5.1).",
+  "ch": "fox-playback-map",
+  "m": []
+ },
+ {
+  "t": "Tears of Steel",
+  "d": "A free Blender Foundation short film used as the sample video in the course and many player demos.",
+  "ch": "video-basics",
+  "m": [
+   "Tears of Steel"
+  ]
+ },
+ {
+  "t": "MediaStore",
+  "d": "An AWS storage service used as the origin for Fox's earlier Super Bowl streams.",
+  "ch": "fox-playback-map",
+  "m": []
+ },
+ {
+  "t": "Ultra-low latency",
+  "d": "Live streaming only a few seconds (or less) behind real time.",
+  "ch": "live-streaming",
+  "m": [
+   "ultra-low latency",
+   "low latency",
+   "low-latency"
+  ],
+  "ci": true
+ }
+]

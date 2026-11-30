@@ -4,7 +4,7 @@ tagline: "What startup time, rebuffer ratio and EBVS really measure, how to comp
 order: 14
 stage: 5
 track: Beyond the course
-minutes: 22
+minutes: 23
 topics:
   - "Quality of Experience in Numbers"
   - "Reading a Playback Session"
@@ -58,6 +58,16 @@ sources:
 ---
 
 Fox's Staff player postings name **video QoE metrics** and the analytics platforms **Conviva and Mux** <span class="ev ev--c">Confirmed</span>. Every change you make to buffering, ABR or startup will be judged by these numbers.
+
+> [!BASICS]
+> **How do you know playback is good?** You measure it. **QoE** (quality of experience) is the set of numbers that describes how watching *felt* to real viewers:
+>
+> - **Start time**: seconds from pressing play to the first picture.
+> - **Rebuffering**: how often and how long the spinner appeared.
+> - **Picture quality**: which resolutions and bitrates people actually got.
+> - **Errors**: how many sessions failed to start or broke midway.
+>
+> The player sends small reports (**beacons**) about every session to analytics services like **Conviva** and **Mux**, which turn millions of sessions into dashboards. When you change buffering or ABR code, these numbers tell you whether you made things better or worse.
 
 ## Quality of Experience in Numbers
 | Metric | Definition | Fox's public figure |

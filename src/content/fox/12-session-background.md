@@ -4,7 +4,7 @@ tagline: "Everything that connects the player to the rest of Android: notificati
 order: 12
 stage: 4
 track: Beyond the course
-minutes: 24
+minutes: 25
 topics:
   - "Why a MediaSession"
   - "Adding a MediaSession"
@@ -48,6 +48,14 @@ sources:
 ---
 
 The course mentions `MediaSession` once, as the "IPC middleman" between the player and System UI's media notification. In a real app (and especially on TV) it's essential, so here's the full picture.
+
+> [!BASICS]
+> **The player has to talk to the rest of the phone.** When video plays, Android wants to know about it: to show a media notification, to let headphone buttons pause it, to let Google Assistant or a TV remote control it, and to let other apps' sounds politely interrupt.
+>
+> - A **MediaSession** is the player's public face: it announces "this is playing, here's the title and position" and accepts commands from outside the app.
+> - **Background playback** (audio keeps going when you leave the app) needs a **service**, an Android component that runs without a screen.
+> - **Audio focus** is Android's turn-taking rule: when a call comes in, your app should pause.
+> - **Picture-in-picture (PiP)** shrinks the video into a floating window, and **Cast** sends it to a TV.
 
 ## Why a MediaSession
 ```dg

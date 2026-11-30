@@ -4,7 +4,7 @@ tagline: "How ads reach the player, from the course's IMA client-side ads to the
 order: 9
 stage: 3
 track: Course + beyond
-minutes: 30
+minutes: 31
 topics:
   - "Three Ways to Insert an Ad"
   - "Ad Tags: VMAP and VAST"
@@ -53,6 +53,17 @@ sources:
 ---
 
 Ads pay for Fox's streams: Q4 fiscal 2026 advertising revenue rose 78% on the World Cup and Tubi <span class="ev ev--c">Confirmed</span>. A playback bug in an ad break is a revenue bug.
+
+> [!BASICS]
+> **Why ads matter here.** Ads pay for most of what Fox streams, and Tubi is entirely ad-funded. An ad that doesn't play, or plays but isn't counted, is lost money.
+>
+> There are three ways to get an ad in front of a viewer:
+>
+> - **Client-side (CSAI)**: the app pauses the show, fetches an ad video and plays it, then switches back. Flexible, but ad blockers and slow switches are risks.
+> - **Server-side (SSAI)**: a server stitches the ads into the stream itself, so the player sees one continuous video. Smooth, and standard for live sports.
+> - **Server-guided (SGAI)**: the stream marks *where* ads go, and the player fills each slot with an ad chosen for that viewer.
+>
+> Two words you'll meet constantly: **VAST**, the standard file describing one ad (its video and tracking links), and **beacons**, the small "the ad started / reached 50% / finished" messages that prove to advertisers their ad ran.
 
 ## Three Ways to Insert an Ad
 ```dg

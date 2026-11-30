@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/ui/Icon.astro';
+import { glossary } from '../../../data/fox-glossary';
+import { slug as termSlug } from 'github-slugger';
 import { foxChapters, foxTopicsOf, STAGES, BASE } from '../../../lib/fox-course';
 import '../../../styles/academy.css';
 import '../../../styles/fox.css';
@@ -11,7 +13,11 @@ export async function getStaticPaths() {
   return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null, all } }));
 }
 const { entry, prev, next, all } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+// Tap-to-define: definitions for the glossary terms the term plugin linked in this chapter.
+const usedTerms = new Set<string>(remarkPluginFrontmatter?.terms ?? []);
+const chTitle = Object.fromEntries(all.map((c) => [c.id, `Ch. ${String(c.data.order).padStart(2, '0')} · ${c.data.title}`]));
+const termData = Object.fromEntries(glossary.filter((g) => usedTerms.has(termSlug(g.t))).map((g) => [termSlug(g.t), { t: g.t, f: g.full, d: g.d, ch: g.ch, ct: chTitle[g.ch] }]));
 const d = entry.data;
 const topics = foxTopicsOf(entry);
 const toc = headings.filter((h) => h.depth === 2);
@@ -124,6 +130,7 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
     </aside>
   </div>
 
+  <script is:inline type="application/json" id="fox-terms" set:html={JSON.stringify(termData).replace(/</g, '\\u003c')} />
   <script>
     import { initFoxLesson } from '../../../scripts/fox/lesson.js';
     initFoxLesson();

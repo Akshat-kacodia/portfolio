@@ -4,7 +4,7 @@ tagline: "Where decoded frames actually go: SurfaceView vs TextureView, SurfaceF
 order: 6
 stage: 2
 track: Course + beyond
-minutes: 22
+minutes: 23
 topics:
   - "What a Surface Is"
   - "SurfaceView: a Hole in the Window"
@@ -46,6 +46,14 @@ sources:
   - { t: "Picture-in-picture", u: "https://developer.android.com/develop/ui/views/picture-in-picture", k: guide }
 ---
 
+> [!BASICS]
+> **Where the picture actually goes.** The decoder produces frames, but something on screen has to show them. That "something" is a **Surface**: a patch of graphics memory the decoder paints into. Android gives you two kinds of view that provide one:
+>
+> - **SurfaceView** cuts a window in your app's screen and lets the video live on its own layer behind it. Like a TV built into a wall: efficient, and the only option for protected (DRM) and HDR video.
+> - **TextureView** copies every frame into your app's normal drawing. Like projecting the TV picture onto a painting you can rotate and fade: flexible, but slower and it can't show secure video.
+>
+> On top sits the **player UI**: play/pause buttons, the progress bar, subtitles. Media3 ships ready-made pieces (`PlayerView`, Compose's `PlayerSurface`) so you don't build them from scratch.
+
 ## What a Surface Is
 A **Surface** is a region of graphics memory that something draws into. Your Activity already has one: every View and composable is drawn into the window's surface. A video decoder needs its *own* surface to write frames into, and that's what `SurfaceView` and `TextureView` give you. The decoder receives it in step 7 of the playback sequence (Ch. 4): `MediaCodec.configure(format, surface, …)`.
 
@@ -56,6 +64,8 @@ A `SurfaceView` has two parts:
 
 - a **local** region in your Activity's surface, which is never drawn: `SurfaceView` calls `setWillNotDraw` and then *clears* its area to transparent, **punching a hole** in your UI;
 - an **external** surface, a separate window-level layer that the decoder writes into.
+
+<figure class="fx-fig"><img src="/learn/fox/img/surfaceview.webp" alt="Diagram of SurfaceView: the local surface in the app is an empty hole, and a separate external surface holds the video frame" loading="lazy" decoding="async" /><figcaption><b>SurfaceView: your app's own surface (left) keeps an empty hole; the decoder paints into a separate external surface (right), and the system stacks the two.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 ```dg
 canvas 760 250
@@ -82,6 +92,9 @@ By default the external surface sits **just under** the window (z-order "media")
 
 ## TextureView: a Copy Every Frame
 A `TextureView` is a normal View backed by a `SurfaceTexture` (an OpenGL texture). ExoPlayer wraps that texture in a `Surface` for the decoder, but the result is an **off-screen buffer**: on every draw pass, the frame is copied into your window's surface.
+
+
+<figure class="fx-fig"><img src="/learn/fox/img/textureview.webp" alt="Diagram of TextureView: the video frame in an off-screen external surface is copied into the app's local surface" loading="lazy" decoding="async" /><figcaption><b>TextureView: the decoder still paints off-screen, but every frame is copied into your app's own surface, which costs time and battery.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 That makes TextureView flexible (it's just a View: rotate it, fade it, animate it), but:
 
@@ -149,6 +162,8 @@ AndroidExternalSurface(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9)) 
 > If a surface is destroyed while the player still writes to it, you get black video or a `MediaCodec` error on the next frame. If the player is never told about the new surface after returning from the background, you get audio with a black screen. Both are common bugs.
 
 ## Media3 UI: Views and Compose
+
+<figure class="fx-fig"><img src="/learn/fox/img/media3-ui-components.webp" alt="A Media3 player screen beside a list of its UI parts: playback controls, TimeBar, SubtitleView, AspectRatioFrameLayout and PlayerView" loading="lazy" decoding="async" /><figcaption><b>The building blocks of Media3's View-based UI. PlayerView bundles them all: controls, the time bar with ad markers, subtitles and the aspect-ratio frame.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 **View-based (`media3-ui`, used by the course):**
 
 - `PlayerView`: surface + controls + subtitles + artwork + ad overlay in one View. Implements `AdViewProvider` for IMA.
