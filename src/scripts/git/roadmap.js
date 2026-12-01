@@ -1,12 +1,12 @@
 // The roadmap: chapter hubs on a central spine with topic boxes wired to
 // both sides. HEAD follows your scroll; wires draw in as rows appear.
 import { load, setTopic } from './progress.js';
-import { byId } from './challenges.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
 export function initRoadmap() {
   const D = JSON.parse(document.getElementById('rm-data').textContent);
+  const BASE = D.base || '/learn/git';
   const rm = document.querySelector('[data-rm]');
   const rows = [...rm.querySelectorAll('.rm__row')];
   const spine = rm.querySelector('.rm__spine');
@@ -87,11 +87,11 @@ export function initRoadmap() {
         const t = D.drawer[nextKey];
         resume.querySelector('[data-resume-text]').textContent = `Next up: ${t.t}`;
         resume.querySelector('[data-resume-sub]').textContent = `Chapter ${t.n} · ${t.ct} · ${done} of ${D.total} topics learned`;
-        link.href = `/learn/git/${t.c}#${nextKey.split('#')[1]}`;
+        link.href = `${BASE}/${t.c}#${nextKey.split('#')[1]}`;
       } else {
         resume.querySelector('[data-resume-text]').textContent = 'You finished every core topic. Nice work.';
-        resume.querySelector('[data-resume-sub]').textContent = 'Keep your skills sharp with the playground challenges.';
-        link.href = '/learn/git/playground';
+        resume.querySelector('[data-resume-sub]').textContent = D.finishText || 'Keep your skills sharp with the practice challenges.';
+        link.href = D.finishHref || `${BASE}/playground`;
       }
     }
   };
@@ -144,17 +144,25 @@ export function initRoadmap() {
     $('[data-dr-title]').textContent = t.t;
     $('[data-dr-sum]').textContent = t.s || 'Open the lesson to read about this topic.';
     const cmds = $('[data-dr-cmds]'); cmds.innerHTML = '';
-    t.x.forEach((c) => {
+    (t.x || []).forEach((c) => {
       const row = document.createElement('div'); row.className = 'cmd';
       const code = document.createElement('code'); code.textContent = c;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
       b.addEventListener('click', () => copy(c, b));
       row.append(code, b); cmds.appendChild(row);
     });
-    $('[data-dr-cmds-wrap]').hidden = !t.x.length;
-    $('[data-dr-read]').href = `/learn/git/${t.c}#${key.split('#')[1]}`;
+    $('[data-dr-cmds-wrap]').hidden = !(t.x || []).length;
+    const snipWrap = dr.querySelector('[data-dr-snip-wrap]');
+    if (snipWrap) {
+      snipWrap.hidden = !t.sn;
+      if (t.sn) {
+        snipWrap.querySelector('code').textContent = t.sn;
+        const cb = snipWrap.querySelector('.copy'); cb.onclick = () => copy(t.sn, cb);
+      }
+    }
+    $('[data-dr-read]').href = `${BASE}/${t.c}#${key.split('#')[1]}`;
     const play = $('[data-dr-play]');
-    play.hidden = !t.p; if (t.p) { play.href = `/learn/git/playground?c=${t.p}`; play.lastChild.textContent = ` Practise: ${byId[t.p]?.title || 'open the playground'}`; }
+    play.hidden = !t.p; if (t.p) { play.href = `${D.playBase || BASE + '/playground?c='}${t.p}`; play.lastChild.textContent = ` Practise: ${D.playTitles?.[t.p] || 'open the playground'}`; }
     const done = !!load().topics[key]; const db = $('[data-dr-done]');
     db.setAttribute('aria-pressed', String(done)); db.querySelector('span').textContent = done ? 'Learned' : 'Mark as learned';
     const i = D.order.indexOf(key);

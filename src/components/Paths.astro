@@ -8,7 +8,7 @@ import Icon from './ui/Icon.astro';
     <header class="head" data-reveal>
       <span class="paths__logo" aria-hidden="true"><Icon name="branch" size={28} /></span>
       <h2 class="h2" id="paths-title">Which Path Fits <span class="hl">You?</span></h2>
-      <p class="lead">Here to hire or collaborate? Start with the work. Here to learn? The Git &amp; GitHub course is free and runs in your browser.</p>
+      <p class="lead">Here to hire or collaborate? Start with the work. Here to learn? The Kotlin and Git &amp; GitHub courses are free and run in your browser.</p>
     </header>
 
     <div class="paths__grid">
@@ -33,7 +33,17 @@ import Icon from './ui/Icon.astro';
           <circle cx="40" cy="90" r="7" /><circle cx="70" cy="90" r="7" /><circle cx="150" cy="40" r="7" class="f" /><circle cx="190" cy="40" r="7" class="f" /><circle cx="160" cy="90" r="7" /><circle cx="260" cy="90" r="9" class="m" /><circle cx="300" cy="90" r="7" />
           <text x="150" y="22">feature</text><text x="282" y="72">main</text>
         </svg>
-        <a class="btn btn--primary" href="/learn/git">Open the roadmap <Icon name="arrow" size={16} /></a>
+        <a class="btn btn--primary" href="/learn/git">Open the Git roadmap <Icon name="arrow" size={16} /></a>
+      </article>
+
+      <article class="card paths__card paths__card--learn paths__card--kt" data-reveal data-delay="2">
+        <span class="tag">Free course · No sign-up</span>
+        <h3 class="paths__t"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h18L12 12l9 9H3z" fill="currentColor"/></svg> Kotlin Course</h3>
+        <p>From your first program to coroutines and Flow. Every example is a live editor you can change and run, and exercises check your code with hidden tests.</p>
+        <pre class="paths__code" aria-hidden="true"><code><span class="k">val</span> state = <span class="t">MutableStateFlow</span>(<span class="n">0</span>)
+state.<span class="f">update</span> &#123; it + <span class="n">1</span> &#125;
+<span class="f">println</span>(state.value) <span class="c">// 1</span></code></pre>
+        <a class="btn btn--primary" href="/learn/kotlin">Open the Kotlin roadmap <Icon name="arrow" size={16} /></a>
       </article>
     </div>
   </div>
@@ -43,7 +53,11 @@ import Icon from './ui/Icon.astro';
   .paths { border-top: 1px solid var(--line); overflow: hidden; }
   .paths .dots { inset: 0 0 auto; height: 380px; opacity: .8; }
   .paths__logo { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 18px; background: linear-gradient(180deg, #1b1b1b, #0c0c0c); border: 1px solid var(--line-2); color: var(--ink); box-shadow: 0 0 40px -6px rgba(0, 241, 94, .35); }
-  .paths__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .paths__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .paths__card--kt { background: radial-gradient(120% 80% at 100% 0%, rgba(169, 123, 255, .14), transparent 60%), var(--surface); border-color: rgba(169, 123, 255, .3); }
+  .paths__card--kt .paths__t svg { color: #a97bff; }
+  .paths__code { width: 100%; margin: .25rem 0 .5rem; padding: .9rem 1rem; border-radius: 12px; background: #050505; border: 1px solid var(--line-2); font: .8rem/1.6 var(--f-mono); color: #ddd; overflow-x: auto; }
+  .paths__code .k { color: #ff7ab2; } .paths__code .t { color: #a97bff; } .paths__code .f { color: #6bdfff; } .paths__code .n { color: #fbbf24; } .paths__code .c { color: #6b6b6b; }
   .paths__card { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; position: relative; overflow: hidden; }
   .paths__card--learn { background: radial-gradient(120% 80% at 100% 0%, rgba(0, 241, 94, .1), transparent 60%), var(--surface); border-color: rgba(0, 241, 94, .22); }
   .paths__t { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; letter-spacing: -.02em; }
@@ -66,5 +80,6 @@ import Icon from './ui/Icon.astro';
     :global(.in) .paths__graph circle.m { animation: pgPulse 2.4s ease-in-out 2s infinite; }
     @keyframes pgPulse { 50% { transform: scale(1.25); } }
   }
+  @container main (max-width: 1080px) { .paths__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .paths__card:first-child { grid-column: 1 / -1; } }
   @container main (max-width: 820px) { .paths__grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

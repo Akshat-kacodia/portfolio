@@ -173,7 +173,7 @@ const description = `A free, beginner-friendly Git and GitHub course: a clickabl
     </aside>
   </div>
 
-  <script type="application/json" id="rm-data" set:html={JSON.stringify({ drawer, order, total: topicCount }).replace(/</g, '\\u003c')} />
+  <script type="application/json" id="rm-data" set:html={JSON.stringify({ drawer, order, total: topicCount, base: '/learn/git', playBase: '/learn/git/playground?c=', playTitles: Object.fromEntries(CHALLENGES.map((c) => [c.id, c.title])) }).replace(/</g, '\\u003c')} />
   <script>
     import { initRoadmap } from '../../../scripts/git/roadmap.js';
     import { initDemo } from '../../../scripts/git/demo.js';

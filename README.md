@@ -1,6 +1,6 @@
 # Akshat Kacodia — personal website
 
-Built with [Astro](https://astro.build). Static HTML, a few KB of hand-written JS, self-hosted fonts (Geist, Geist Mono). Includes a free, interactive Git & GitHub Academy at `/learn/git` and the Fox Playback Academy (Media3/ExoPlayer, streaming, ads, DRM, Android TV) at `/learn/fox`. `/learn` links both.
+Built with [Astro](https://astro.build). Static HTML, a few KB of hand-written JS, self-hosted fonts (Geist, Geist Mono). Includes a free, interactive Git & GitHub Academy at `/learn/git` the Fox Playback Academy (Media3/ExoPlayer, streaming, ads, DRM, Android TV) at `/learn/fox`, and a Kotlin course (basics to coroutines and Flow, with runnable examples) at `/learn/kotlin`. `/learn` links all three.
 
 ## Run
 
@@ -38,7 +38,7 @@ src/
   layouts/Base.astro        SEO, nav, footer, shared JS (`bare` hides the footer)
   pages/index.astro         Hero · Paths · Work · About · Toolkit · Gallery · Contact
   pages/work/[slug].astro   case study per project
-  pages/learn/index.astro   Learn hub linking both academies
+  pages/learn/index.astro   Learn hub linking all the courses
   pages/learn/git/          the Academy
     index.astro             roadmap: levels, chapter hubs with topic branches, filters, search, topic drawer
     [slug].astro            one lesson per chapter: live demos, ticks, quiz, practice
@@ -61,6 +61,12 @@ src/
   pages/learn/fox/          index (roadmap), [slug] (lessons), glossary
   scripts/fox/              progress, roadmap, lesson, widgets (simulators)
   styles/fox.css            diagrams, widgets, callouts for the Fox academy
+  content/kotlin/*.md       Kotlin course: 23 chapters (generated, see below)
+  lib/kotlin-course.ts      Kotlin chapters, topics, drawer summaries and snippets
+  data/kotlin-exercises.json  exercises shown in lessons and on /learn/kotlin/practice
+  data/kotlin-summaries.ts  hand-written drawer summaries for some Kotlin topics
+  pages/learn/kotlin/       index (roadmap), [slug] (lessons), practice (exercises + free editor)
+  scripts/kotlin/kotlin.js  runnable code, exercises and the free editor (Kotlin Playground)
 ```
 
 ## Writing lessons
@@ -101,3 +107,13 @@ Chapters live in `src/content/fox/` (5 levels). Frontmatter: `stage` (1–5), `t
 - Widgets (`src/scripts/fox/widgets.js`): `<div class="fx-box" data-fx="NAME"></div>` with NAME = states, sink, abr, memory, ads, live, retry, bitrate, gop. Annotated code: `<div class="fx-annot" data-fx="annot"><pre class="an"><span data-n="note">line</span>…</pre></div>`. Searchable table: wrap a Markdown table in `<div class="fx-filter" data-fx="filter">`. Saved checklist: wrap a list in `<div class="fx-check" data-fx="checklist" data-id="name">`.
 
 Fox progress is stored separately from Git progress (`fox-academy:v1` in localStorage).
+
+## Kotlin course
+
+Lessons live in `src/content/kotlin/` (4 levels). Frontmatter: `stage` (1–4), `topics` (each must match a `## Heading`), `optional`, `exercises` and `quiz` (items may include `code`, shown above the options).
+
+- Runnable examples are `<div class="kt-code" data-output="…">` wrappers around a Kotlin code block. On the page they become editors from JetBrains' [Kotlin Playground](https://github.com/JetBrains/kotlin-playground) (`kotlin-playground@1.34.0`, loaded from unpkg only when a block scrolls near). Code runs on JetBrains' server, `api.kotlinlang.org`. `data-output` is the output from a real compiler run, shown under "Predict the output, then check it" and as a fallback if the editor can't load.
+- Exercises are `<div class="kt-ex" data-code="…" data-solution="…">`. `data-code` is JUnit tests plus the editable part between `//sampleStart` and `//sampleEnd`; when the tests pass, Kotlin Playground's `onTestPassed` marks the exercise solved.
+- These files were generated from authoring sources by a script that compiled and ran every example, code quiz and exercise solution with Kotlin 2.4.21, so the outputs and answers are real. If you edit an example by hand, re-check its output.
+
+Kotlin progress is stored separately (`kotlin-academy:v1` in localStorage).

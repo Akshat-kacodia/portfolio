@@ -1,6 +1,7 @@
 // Course progress, kept in this browser only (localStorage). Every read and
 // write is guarded so the site still works in private windows.
-const KEY = 'git-academy:v1';
+// each course keeps its own progress
+const KEY = typeof location !== 'undefined' && location.pathname.startsWith('/learn/kotlin') ? 'kotlin-academy:v1' : 'git-academy:v1';
 const empty = () => ({ topics: {}, chapters: {}, challenges: {}, quiz: {}, last: null });
 
 export function load() {

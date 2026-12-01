@@ -1,0 +1,281 @@
+[
+ {
+  "id": "fizzbuzz",
+  "title": "FizzBuzz",
+  "chapter": "control-flow",
+  "task": "Complete <code>fizzBuzz(n)</code> so it returns <code>&quot;Fizz&quot;</code> for multiples of 3, <code>&quot;Buzz&quot;</code> for multiples of 5, <code>&quot;FizzBuzz&quot;</code> for multiples of both, and the number itself as text otherwise.",
+  "hint": "Check the \"both\" case first, and use `n % 3 == 0` to test for a multiple of 3. `when` without an argument keeps it tidy.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestFizzbuzz {\n    @Test fun multiplesOfThree() { Assert.assertEquals(\"Fizz\", fizzBuzz(9)) }\n    @Test fun multiplesOfFive() { Assert.assertEquals(\"Buzz\", fizzBuzz(10)) }\n    @Test fun multiplesOfBoth() { Assert.assertEquals(\"FizzBuzz\", fizzBuzz(30)) }\n    @Test fun otherNumbers() { Assert.assertEquals(\"7\", fizzBuzz(7)) }\n}\n\n//sampleStart\nfun fizzBuzz(n: Int): String {\n    TODO(\"Return Fizz, Buzz, FizzBuzz or the number\")\n}\n//sampleEnd",
+  "solution": "fun fizzBuzz(n: Int): String = when {\n    n % 15 == 0 -> \"FizzBuzz\"\n    n % 3 == 0 -> \"Fizz\"\n    n % 5 == 0 -> \"Buzz\"\n    else -> n.toString()\n}"
+ },
+ {
+  "id": "sum-of-evens",
+  "title": "Add up the even numbers",
+  "chapter": "control-flow",
+  "task": "Complete <code>sumOfEvens(limit)</code> so it returns the sum of all even numbers from 1 to <code>limit</code>, including <code>limit</code>. For example, <code>sumOfEvens(6)</code> is <code>2 + 4 + 6 = 12</code>.",
+  "hint": "Loop with `for (i in 1..limit)` and add `i` to a `var total` when `i % 2 == 0`. Or try `2..limit step 2`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestSumOfEvens {\n    @Test fun upToSix() { Assert.assertEquals(12, sumOfEvens(6)) }\n    @Test fun upToTen() { Assert.assertEquals(30, sumOfEvens(10)) }\n    @Test fun upToOne() { Assert.assertEquals(0, sumOfEvens(1)) }\n}\n\n//sampleStart\nfun sumOfEvens(limit: Int): Int {\n    var total = 0\n    // your loop here\n    return total\n}\n//sampleEnd",
+  "solution": "fun sumOfEvens(limit: Int): Int {\n    var total = 0\n    for (i in 2..limit step 2) total += i\n    return total\n}"
+ },
+ {
+  "id": "safe-length",
+  "title": "Length or zero",
+  "chapter": "null-safety",
+  "task": "Complete <code>safeLength(text)</code> so it returns the length of <code>text</code>, or <code>0</code> when <code>text</code> is null.",
+  "hint": "One line does it: a safe call `?.` for the length and the Elvis operator `?:` for the default.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestSafeLength {\n    @Test fun normalText() { Assert.assertEquals(6, safeLength(\"Kotlin\")) }\n    @Test fun nullText() { Assert.assertEquals(0, safeLength(null)) }\n    @Test fun emptyText() { Assert.assertEquals(0, safeLength(\"\")) }\n}\n\n//sampleStart\nfun safeLength(text: String?): Int {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun safeLength(text: String?): Int = text?.length ?: 0"
+ },
+ {
+  "id": "parse-age",
+  "title": "Parse an age safely",
+  "chapter": "null-safety",
+  "task": "Complete <code>parseAge(input)</code>. It should return the age as an <code>Int</code>, or <code>null</code> when the input isn&#x27;t a whole number or is below 0.",
+  "hint": "`toIntOrNull()` gives null for bad text. Then check `age < 0`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestParseAge {\n    @Test fun validAge() { Assert.assertEquals(21, parseAge(\"21\")) }\n    @Test fun notANumber() { Assert.assertNull(parseAge(\"twenty\")) }\n    @Test fun negative() { Assert.assertNull(parseAge(\"-4\")) }\n}\n\n//sampleStart\nfun parseAge(input: String): Int? {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun parseAge(input: String): Int? {\n    val age = input.toIntOrNull() ?: return null\n    return if (age < 0) null else age\n}"
+ },
+ {
+  "id": "max-of-three",
+  "title": "Largest of three",
+  "chapter": "functions",
+  "task": "Complete <code>maxOfThree(a, b, c)</code> so it returns the largest of the three numbers.",
+  "hint": "Compare with `if`, or nest the standard function: `maxOf(a, maxOf(b, c))`. `maxOf` also accepts three arguments.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestMaxOfThree {\n    @Test fun firstIsLargest() { Assert.assertEquals(9, maxOfThree(9, 2, 5)) }\n    @Test fun lastIsLargest() { Assert.assertEquals(7, maxOfThree(1, 3, 7)) }\n    @Test fun negatives() { Assert.assertEquals(-1, maxOfThree(-5, -1, -3)) }\n}\n\n//sampleStart\nfun maxOfThree(a: Int, b: Int, c: Int): Int {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun maxOfThree(a: Int, b: Int, c: Int): Int = maxOf(a, b, c)"
+ },
+ {
+  "id": "format-price",
+  "title": "Format a price",
+  "chapter": "functions",
+  "task": "Complete <code>formatPrice</code> so <code>formatPrice(250)</code> returns <code>&quot;₹250&quot;</code>, <code>formatPrice(40, currency = &quot;$&quot;)</code> returns <code>&quot;$40&quot;</code>, and <code>formatPrice(1200, showCurrency = false)</code> returns <code>&quot;1200&quot;</code>.",
+  "hint": "Use `if (showCurrency) ... else ...` with string templates. The defaults are already in place.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestFormatPrice {\n    @Test fun defaultCurrency() { Assert.assertEquals(\"₹250\", formatPrice(250)) }\n    @Test fun dollars() { Assert.assertEquals(\"$40\", formatPrice(40, currency = \"$\")) }\n    @Test fun noCurrency() { Assert.assertEquals(\"1200\", formatPrice(1200, showCurrency = false)) }\n}\n\n//sampleStart\nfun formatPrice(amount: Int, currency: String = \"₹\", showCurrency: Boolean = true): String {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun formatPrice(amount: Int, currency: String = \"₹\", showCurrency: Boolean = true): String =\n    if (showCurrency) \"$currency$amount\" else \"$amount\""
+ },
+ {
+  "id": "array-average",
+  "title": "Average of an array",
+  "chapter": "arrays",
+  "task": "Complete <code>averageOf(numbers)</code> so it returns the average of an <code>IntArray</code> as a <code>Double</code>, or <code>0.0</code> if the array is empty.",
+  "hint": "`numbers.isEmpty()` checks for no elements. `numbers.average()` does the maths, or add them up and divide by `numbers.size.toDouble()`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestArrayAverage {\n    @Test fun simple() { Assert.assertEquals(2.5, averageOf(intArrayOf(1, 2, 3, 4)), 0.0001) }\n    @Test fun empty() { Assert.assertEquals(0.0, averageOf(intArrayOf()), 0.0001) }\n}\n\n//sampleStart\nfun averageOf(numbers: IntArray): Double {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun averageOf(numbers: IntArray): Double = if (numbers.isEmpty()) 0.0 else numbers.average()"
+ },
+ {
+  "id": "count-words",
+  "title": "Count the words",
+  "chapter": "collections",
+  "task": "Complete <code>wordCounts(text)</code> so it returns a map from each word to how many times it appears. Words are separated by single spaces. For example, <code>&quot;a b a&quot;</code> gives <code>{a=2, b=1}</code>.",
+  "hint": "Split with `text.split(\" \")`, then use a `mutableMapOf<String, Int>()` and `counts[word] = (counts[word] ?: 0) + 1`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestCountWords {\n    @Test fun simple() { Assert.assertEquals(mapOf(\"a\" to 2, \"b\" to 1), wordCounts(\"a b a\")) }\n    @Test fun sentence() { Assert.assertEquals(3, wordCounts(\"the cat and the hat and the bat\")[\"the\"]) }\n}\n\n//sampleStart\nfun wordCounts(text: String): Map<String, Int> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun wordCounts(text: String): Map<String, Int> {\n    val counts = mutableMapOf<String, Int>()\n    for (word in text.split(\" \")) counts[word] = (counts[word] ?: 0) + 1\n    return counts\n}"
+ },
+ {
+  "id": "unique-sorted",
+  "title": "Unique and sorted",
+  "chapter": "collections",
+  "task": "Complete <code>uniqueSorted(names)</code> so it returns the names without duplicates, sorted alphabetically.",
+  "hint": "`toSet()` or `distinct()` removes duplicates; `sorted()` sorts. Chain them.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestUniqueSorted {\n    @Test fun removesDuplicates() { Assert.assertEquals(listOf(\"Asha\", \"Ravi\", \"Zoya\"), uniqueSorted(listOf(\"Zoya\", \"Asha\", \"Ravi\", \"Asha\"))) }\n    @Test fun handlesEmpty() { Assert.assertEquals(emptyList<String>(), uniqueSorted(emptyList())) }\n}\n\n//sampleStart\nfun uniqueSorted(names: List<String>): List<String> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun uniqueSorted(names: List<String>): List<String> = names.distinct().sorted()"
+ },
+ {
+  "id": "apply-twice",
+  "title": "Apply a function twice",
+  "chapter": "lambdas",
+  "task": "Complete <code>applyTwice(x, f)</code> so it applies the function <code>f</code> to <code>x</code>, then applies <code>f</code> again to the result. For example, <code>applyTwice(3) { it + 4 }</code> is <code>11</code>.",
+  "hint": "Call the parameter like a normal function: `f(f(x))`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestApplyTwice {\n    @Test fun addFour() { Assert.assertEquals(11, applyTwice(3) { it + 4 }) }\n    @Test fun square() { Assert.assertEquals(81, applyTwice(3) { it * it }) }\n}\n\n//sampleStart\nfun applyTwice(x: Int, f: (Int) -> Int): Int {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun applyTwice(x: Int, f: (Int) -> Int): Int = f(f(x))"
+ },
+ {
+  "id": "make-greeter",
+  "title": "Return a function",
+  "chapter": "lambdas",
+  "task": "Complete <code>makeGreeter(greeting)</code> so it <strong>returns a function</strong> that takes a name and returns <code>&quot;&lt;greeting&gt;, &lt;name&gt;!&quot;</code>. For example, <code>makeGreeter(&quot;Hi&quot;)(&quot;Sana&quot;)</code> returns <code>&quot;Hi, Sana!&quot;</code>.",
+  "hint": "The return type is `(String) -> String`. Return a lambda: `= { name -> \"...\" }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestMakeGreeter {\n    @Test fun hi() { Assert.assertEquals(\"Hi, Sana!\", makeGreeter(\"Hi\")(\"Sana\")) }\n    @Test fun namaste() { Assert.assertEquals(\"Namaste, Ravi!\", makeGreeter(\"Namaste\")(\"Ravi\")) }\n}\n\n//sampleStart\nfun makeGreeter(greeting: String): (String) -> String {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun makeGreeter(greeting: String): (String) -> String = { name -> \"$greeting, $name!\" }"
+ },
+ {
+  "id": "top-scorers",
+  "title": "Top scorers",
+  "chapter": "collection-operations",
+  "task": "Complete <code>topScorers(scores, n)</code>. <code>scores</code> maps each name to a score. Return the names of the <code>n</code> highest scorers, highest first.",
+  "hint": "`scores.entries.sortedByDescending { it.value }` gives the entries in order. Then `take(n)` and `map { it.key }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestTopScorers {\n    @Test fun topTwo() { Assert.assertEquals(listOf(\"Asha\", \"Zoya\"), topScorers(mapOf(\"Ravi\" to 70, \"Asha\" to 95, \"Zoya\" to 88), 2)) }\n    @Test fun moreThanAvailable() { Assert.assertEquals(listOf(\"Ravi\"), topScorers(mapOf(\"Ravi\" to 70), 3)) }\n}\n\n//sampleStart\nfun topScorers(scores: Map<String, Int>, n: Int): List<String> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun topScorers(scores: Map<String, Int>, n: Int): List<String> =\n    scores.entries.sortedByDescending { it.value }.take(n).map { it.key }"
+ },
+ {
+  "id": "even-squares",
+  "title": "Squares of the evens",
+  "chapter": "collection-operations",
+  "task": "Complete <code>evenSquares(numbers)</code> so it returns the squares of the even numbers only, in their original order. <code>[1, 2, 3, 4]</code> gives <code>[4, 16]</code>.",
+  "hint": "`filter` first, then `map`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestEvenSquares {\n    @Test fun mixed() { Assert.assertEquals(listOf(4, 16), evenSquares(listOf(1, 2, 3, 4))) }\n    @Test fun noEvens() { Assert.assertEquals(listOf<Int>(), evenSquares(listOf(1, 3))) }\n}\n\n//sampleStart\nfun evenSquares(numbers: List<Int>): List<Int> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun evenSquares(numbers: List<Int>): List<Int> = numbers.filter { it % 2 == 0 }.map { it * it }"
+ },
+ {
+  "id": "build-profile",
+  "title": "Configure an object with apply",
+  "chapter": "scope-functions",
+  "task": "Complete <code>createProfile(name)</code> so it returns a <code>Profile</code> whose <code>name</code> is the given name, <code>city</code> is <code>&quot;Unknown&quot;</code> and <code>isVerified</code> is <code>false</code>. Use <code>apply</code>.",
+  "hint": "`return Profile().apply { this.name = name; city = \"Unknown\"; isVerified = false }`. You need `this.name` because the parameter is also called `name`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestBuildProfile {\n    @Test fun setsName() { Assert.assertEquals(\"Sana\", createProfile(\"Sana\").name) }\n    @Test fun setsCity() { Assert.assertEquals(\"Unknown\", createProfile(\"Sana\").city) }\n    @Test fun notVerified() { Assert.assertFalse(createProfile(\"Sana\").isVerified) }\n}\n\n//sampleStart\nclass Profile {\n    var name = \"\"\n    var city = \"\"\n    var isVerified = true\n}\n\nfun createProfile(name: String): Profile {\n    TODO()\n}\n//sampleEnd",
+  "solution": "class Profile {\n    var name = \"\"\n    var city = \"\"\n    var isVerified = true\n}\n\nfun createProfile(name: String): Profile = Profile().apply {\n    this.name = name\n    city = \"Unknown\"\n    isVerified = false\n}"
+ },
+ {
+  "id": "safe-divide",
+  "title": "Divide without crashing",
+  "chapter": "exceptions",
+  "task": "Complete <code>safeDivide(a, b)</code> so it returns <code>a / b</code>, or <code>null</code> when <code>b</code> is zero. Don&#x27;t let it throw.",
+  "hint": "Either check `b == 0` first, or wrap the division in `try { ... } catch (e: ArithmeticException) { null }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestSafeDivide {\n    @Test fun normal() { Assert.assertEquals(5, safeDivide(10, 2)) }\n    @Test fun byZero() { Assert.assertNull(safeDivide(10, 0)) }\n}\n\n//sampleStart\nfun safeDivide(a: Int, b: Int): Int? {\n    return a / b\n}\n//sampleEnd",
+  "solution": "fun safeDivide(a: Int, b: Int): Int? = try {\n    a / b\n} catch (e: ArithmeticException) {\n    null\n}"
+ },
+ {
+  "id": "validate-username",
+  "title": "Validate input with require",
+  "chapter": "exceptions",
+  "task": "Complete <code>createUsername(name)</code>. It should return the name in lowercase, but throw an <code>IllegalArgumentException</code> when the name is blank or longer than 15 characters.",
+  "hint": "Two `require(...)` calls, then `return name.lowercase()`. `isNotBlank()` checks for real text.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestValidateUsername {\n    @Test fun valid() { Assert.assertEquals(\"sana_k\", createUsername(\"Sana_K\")) }\n    @Test fun blankThrows() { Assert.assertTrue(runCatching { createUsername(\"  \") }.exceptionOrNull() is IllegalArgumentException) }\n    @Test fun tooLongThrows() { Assert.assertTrue(runCatching { createUsername(\"a\".repeat(16)) }.exceptionOrNull() is IllegalArgumentException) }\n}\n\n//sampleStart\nfun createUsername(name: String): String {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun createUsername(name: String): String {\n    require(name.isNotBlank()) { \"Name can't be blank\" }\n    require(name.length <= 15) { \"Name is too long\" }\n    return name.lowercase()\n}"
+ },
+ {
+  "id": "bank-account",
+  "title": "A bank account class",
+  "chapter": "classes",
+  "task": "Complete the <code>Account</code> class. <code>deposit</code> adds money, <code>withdraw</code> removes it and returns <code>true</code>, but if there isn&#x27;t enough money it changes nothing and returns <code>false</code>. <code>balance</code> must not be settable from outside.",
+  "hint": "Inside `withdraw`, check `amount > balance` first. `balance` already has a `private set`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestBankAccount {\n    @Test fun depositAdds() { val a = Account(\"Asha\"); a.deposit(100); Assert.assertEquals(100, a.balance) }\n    @Test fun withdrawWorks() { val a = Account(\"Asha\"); a.deposit(100); Assert.assertTrue(a.withdraw(30)); Assert.assertEquals(70, a.balance) }\n    @Test fun cannotOverdraw() { val a = Account(\"Asha\"); a.deposit(50); Assert.assertFalse(a.withdraw(80)); Assert.assertEquals(50, a.balance) }\n}\n\n//sampleStart\nclass Account(val owner: String) {\n    var balance = 0\n        private set\n\n    fun deposit(amount: Int) {\n        TODO()\n    }\n\n    fun withdraw(amount: Int): Boolean {\n        TODO()\n    }\n}\n//sampleEnd",
+  "solution": "class Account(val owner: String) {\n    var balance = 0\n        private set\n\n    fun deposit(amount: Int) {\n        balance += amount\n    }\n\n    fun withdraw(amount: Int): Boolean {\n        if (amount > balance) return false\n        balance -= amount\n        return true\n    }\n}"
+ },
+ {
+  "id": "temperature-getter",
+  "title": "A computed property",
+  "chapter": "classes",
+  "task": "Add a computed property <code>fahrenheit</code> to <code>Temperature</code> that converts <code>celsius</code> using <code>celsius * 9 / 5 + 32</code>.",
+  "hint": "`val fahrenheit: Double get() = celsius * 9 / 5 + 32`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestTemperatureGetter {\n    @Test fun boiling() { Assert.assertEquals(212.0, Temperature(100.0).fahrenheit, 0.001) }\n    @Test fun freezing() { Assert.assertEquals(32.0, Temperature(0.0).fahrenheit, 0.001) }\n}\n\n//sampleStart\nclass Temperature(val celsius: Double) {\n    // add the fahrenheit property here\n}\n//sampleEnd",
+  "solution": "class Temperature(val celsius: Double) {\n    val fahrenheit: Double\n        get() = celsius * 9 / 5 + 32\n}"
+ },
+ {
+  "id": "shapes-area",
+  "title": "Shapes with an interface",
+  "chapter": "inheritance",
+  "task": "Make <code>Rectangle</code> and <code>Circle</code> implement the <code>Shape</code> interface, then complete <code>totalArea(shapes)</code> so it adds up their areas.",
+  "hint": "`class Rectangle(val w: Double, val h: Double) : Shape { override fun area() = w * h }`. Then `shapes.sumOf { it.area() }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestShapesArea {\n    @Test fun rectangle() { Assert.assertEquals(6.0, Rectangle(2.0, 3.0).area(), 0.001) }\n    @Test fun circle() { Assert.assertEquals(Math.PI, Circle(1.0).area(), 0.001) }\n    @Test fun total() { Assert.assertEquals(6.0 + Math.PI, totalArea(listOf(Rectangle(2.0, 3.0), Circle(1.0))), 0.001) }\n}\n\n//sampleStart\ninterface Shape {\n    fun area(): Double\n}\n\nclass Rectangle(val w: Double, val h: Double) : Shape {\n    override fun area(): Double = TODO()\n}\n\nclass Circle(val r: Double) : Shape {\n    override fun area(): Double = TODO()\n}\n\nfun totalArea(shapes: List<Shape>): Double = TODO()\n//sampleEnd",
+  "solution": "interface Shape {\n    fun area(): Double\n}\n\nclass Rectangle(val w: Double, val h: Double) : Shape {\n    override fun area(): Double = w * h\n}\n\nclass Circle(val r: Double) : Shape {\n    override fun area(): Double = Math.PI * r * r\n}\n\nfun totalArea(shapes: List<Shape>): Double = shapes.sumOf { it.area() }"
+ },
+ {
+  "id": "data-class-copy",
+  "title": "Update immutable data",
+  "chapter": "special-classes",
+  "task": "Complete <code>celebrateBirthday(person)</code> so it returns a <strong>new</strong> <code>Person</code> with <code>age</code> one higher. The original must not change.",
+  "hint": "`person.copy(age = person.age + 1)`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestDataClassCopy {\n    @Test fun agesByOne() { Assert.assertEquals(Person(\"Ravi\", 22), celebrateBirthday(Person(\"Ravi\", 21))) }\n    @Test fun originalUnchanged() { val p = Person(\"Ravi\", 21); celebrateBirthday(p); Assert.assertEquals(21, p.age) }\n}\n\n//sampleStart\ndata class Person(val name: String, val age: Int)\n\nfun celebrateBirthday(person: Person): Person {\n    TODO()\n}\n//sampleEnd",
+  "solution": "data class Person(val name: String, val age: Int)\n\nfun celebrateBirthday(person: Person): Person = person.copy(age = person.age + 1)"
+ },
+ {
+  "id": "sealed-result",
+  "title": "Handle every result",
+  "chapter": "special-classes",
+  "task": "Complete <code>describe(result)</code> so it returns <code>&quot;Loaded 3 items&quot;</code> for <code>Success</code> with 3 items, <code>&quot;Failed: &lt;message&gt;&quot;</code> for <code>Failure</code>, and <code>&quot;Loading&quot;</code> for <code>Loading</code>.",
+  "hint": "Use `when (result)` with `is LoadResult.Success ->` and `is LoadResult.Failure ->`. Inside each branch the value is smart-cast.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestSealedResult {\n    @Test fun success() { Assert.assertEquals(\"Loaded 3 items\", describe(LoadResult.Success(listOf(\"a\", \"b\", \"c\")))) }\n    @Test fun failure() { Assert.assertEquals(\"Failed: Timeout\", describe(LoadResult.Failure(\"Timeout\"))) }\n    @Test fun loading() { Assert.assertEquals(\"Loading\", describe(LoadResult.Loading)) }\n}\n\n//sampleStart\nsealed interface LoadResult {\n    data object Loading : LoadResult\n    data class Success(val items: List<String>) : LoadResult\n    data class Failure(val message: String) : LoadResult\n}\n\nfun describe(result: LoadResult): String {\n    TODO()\n}\n//sampleEnd",
+  "solution": "sealed interface LoadResult {\n    data object Loading : LoadResult\n    data class Success(val items: List<String>) : LoadResult\n    data class Failure(val message: String) : LoadResult\n}\n\nfun describe(result: LoadResult): String = when (result) {\n    LoadResult.Loading -> \"Loading\"\n    is LoadResult.Success -> \"Loaded ${result.items.size} items\"\n    is LoadResult.Failure -> \"Failed: ${result.message}\"\n}"
+ },
+ {
+  "id": "id-generator",
+  "title": "A singleton ID generator",
+  "chapter": "objects",
+  "task": "Complete the <code>IdGenerator</code> object so <code>next()</code> returns <code>&quot;ID-1&quot;</code>, then <code>&quot;ID-2&quot;</code>, and so on. <code>reset()</code> starts counting again from 1.",
+  "hint": "Keep a `private var counter = 0` in the object. `next()` increments it and returns `\"ID-$counter\"`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestIdGenerator {\n    @Test fun counts() { IdGenerator.reset(); Assert.assertEquals(\"ID-1\", IdGenerator.next()); Assert.assertEquals(\"ID-2\", IdGenerator.next()) }\n    @Test fun resets() { IdGenerator.next(); IdGenerator.reset(); Assert.assertEquals(\"ID-1\", IdGenerator.next()) }\n}\n\n//sampleStart\nobject IdGenerator {\n    fun next(): String = TODO()\n    fun reset() {\n        TODO()\n    }\n}\n//sampleEnd",
+  "solution": "object IdGenerator {\n    private var counter = 0\n    fun next(): String {\n        counter++\n        return \"ID-$counter\"\n    }\n    fun reset() {\n        counter = 0\n    }\n}"
+ },
+ {
+  "id": "string-extension",
+  "title": "Write an extension function",
+  "chapter": "extensions-and-delegation",
+  "task": "Write an extension function <code>String.initials()</code> that returns the first letter of each word, in uppercase. <code>&quot;akshat kacodia&quot;.initials()</code> returns <code>&quot;AK&quot;</code>.",
+  "hint": "`split(\" \")`, take `first()` of each word, uppercase it, and `joinToString(\"\")`. Skip empty words with `filter { it.isNotEmpty() }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestStringExtension {\n    @Test fun twoWords() { Assert.assertEquals(\"AK\", \"akshat kacodia\".initials()) }\n    @Test fun threeWords() { Assert.assertEquals(\"NSU\", \"netaji subhas university\".initials()) }\n}\n\n//sampleStart\nfun String.initials(): String {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun String.initials(): String =\n    split(\" \").filter { it.isNotEmpty() }.joinToString(\"\") { it.first().uppercase() }"
+ },
+ {
+  "id": "generic-pair-swap",
+  "title": "A generic function",
+  "chapter": "generics",
+  "task": "Write a generic function <code>swap</code> that takes a <code>Pair&lt;A, B&gt;</code> and returns a <code>Pair&lt;B, A&gt;</code> with the values swapped. <code>swap(1 to &quot;one&quot;)</code> returns <code>(&quot;one&quot;, 1)</code>.",
+  "hint": "Declare two type parameters: `fun <A, B> swap(pair: Pair<A, B>): Pair<B, A> = pair.second to pair.first`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestGenericPairSwap {\n    @Test fun intString() { Assert.assertEquals(\"one\" to 1, swap(1 to \"one\")) }\n    @Test fun sameType() { Assert.assertEquals(\"b\" to \"a\", swap(\"a\" to \"b\")) }\n}\n\n//sampleStart\nfun <A, B> swap(pair: Pair<A, B>): Pair<B, A> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun <A, B> swap(pair: Pair<A, B>): Pair<B, A> = pair.second to pair.first"
+ },
+ {
+  "id": "generic-max",
+  "title": "Largest with an upper bound",
+  "chapter": "generics",
+  "task": "Complete <code>maxOrNull(items)</code> so it returns the largest element of any list whose type is <code>Comparable</code>, or <code>null</code> for an empty list. Don&#x27;t use the built-in <code>max</code>.",
+  "hint": "Keep a `var best: T? = null` and compare with `>` in a loop. The bound `T : Comparable<T>` makes `>` available.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestGenericMax {\n    @Test fun numbers() { Assert.assertEquals(9, maxOrNull(listOf(3, 9, 4))) }\n    @Test fun strings() { Assert.assertEquals(\"pear\", maxOrNull(listOf(\"apple\", \"pear\", \"banana\"))) }\n    @Test fun empty() { Assert.assertNull(maxOrNull(listOf<Int>())) }\n}\n\n//sampleStart\nfun <T : Comparable<T>> maxOrNull(items: List<T>): T? {\n    TODO()\n}\n//sampleEnd",
+  "solution": "fun <T : Comparable<T>> maxOrNull(items: List<T>): T? {\n    var best: T? = null\n    for (item in items) {\n        if (best == null || item > best) best = item\n    }\n    return best\n}"
+ },
+ {
+  "id": "sort-employees",
+  "title": "Sort with a comparator",
+  "chapter": "sorting-and-searching",
+  "task": "Complete <code>ranking(players)</code> so players are sorted by <code>score</code> from highest to lowest, and players with the same score are sorted by <code>name</code> alphabetically. Return just the names.",
+  "hint": "`players.sortedWith(compareByDescending<Player> { it.score }.thenBy { it.name }).map { it.name }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\n\nclass TestSortEmployees {\n    @Test fun sortsByScore() { Assert.assertEquals(listOf(\"Zoya\", \"Asha\", \"Ravi\"), ranking(listOf(Player(\"Ravi\", 10), Player(\"Zoya\", 30), Player(\"Asha\", 20)))) }\n    @Test fun tieBreaksByName() { Assert.assertEquals(listOf(\"Asha\", \"Kabir\"), ranking(listOf(Player(\"Kabir\", 5), Player(\"Asha\", 5)))) }\n}\n\n//sampleStart\ndata class Player(val name: String, val score: Int)\n\nfun ranking(players: List<Player>): List<String> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "data class Player(val name: String, val score: Int)\n\nfun ranking(players: List<Player>): List<String> =\n    players.sortedWith(compareByDescending<Player> { it.score }.thenBy { it.name }).map { it.name }"
+ },
+ {
+  "id": "parallel-sum",
+  "title": "Run work in parallel",
+  "chapter": "coroutines-basics",
+  "task": "Complete <code>totalPrice()</code> so it gets both prices <strong>at the same time</strong> with <code>async</code> and returns their sum. Each <code>fetchPrice</code> call takes 500 ms, so the function should finish in about 500 ms, not 1000.",
+  "hint": "Inside `coroutineScope { }`, start two `async { fetchPrice(...) }` calls, then return `a.await() + b.await()`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\nimport kotlinx.coroutines.*\n\nclass TestParallelSum {\n    @Test fun sumIsCorrect() { Assert.assertEquals(130, runBlocking { totalPrice() }) }\n    @Test fun runsInParallel() {\n        val start = System.currentTimeMillis()\n        runBlocking { totalPrice() }\n        Assert.assertTrue(\"Should take about 500 ms, not 1000\", System.currentTimeMillis() - start < 900)\n    }\n}\n\n//sampleStart\nsuspend fun fetchPrice(item: String): Int {\n    delay(500)\n    return item.length * 10\n}\n\nsuspend fun totalPrice(): Int = coroutineScope {\n    TODO(\"Fetch \\\"keyboard\\\" and \\\"mouse\\\" in parallel and add them\")\n}\n//sampleEnd",
+  "solution": "import kotlinx.coroutines.*\n\nsuspend fun fetchPrice(item: String): Int {\n    delay(500)\n    return item.length * 10\n}\n\nsuspend fun totalPrice(): Int = coroutineScope {\n    val keyboard = async { fetchPrice(\"keyboard\") }\n    val mouse = async { fetchPrice(\"mouse\") }\n    keyboard.await() + mouse.await()\n}"
+ },
+ {
+  "id": "timeout-fallback",
+  "title": "Give up after a timeout",
+  "chapter": "coroutines-in-depth",
+  "task": "Complete <code>loadOrFallback()</code>. Call <code>slowFetch()</code>, but if it takes longer than 300 ms, return <code>&quot;cached&quot;</code> instead.",
+  "hint": "`withTimeoutOrNull(300) { slowFetch() } ?: \"cached\"`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\nimport kotlinx.coroutines.*\n\nclass TestTimeoutFallback {\n    @Test fun fallsBack() { Assert.assertEquals(\"cached\", runBlocking { loadOrFallback() }) }\n}\n\n//sampleStart\nsuspend fun slowFetch(): String {\n    delay(1000)\n    return \"fresh\"\n}\n\nsuspend fun loadOrFallback(): String {\n    return slowFetch()\n}\n//sampleEnd",
+  "solution": "import kotlinx.coroutines.*\n\nsuspend fun slowFetch(): String {\n    delay(1000)\n    return \"fresh\"\n}\n\nsuspend fun loadOrFallback(): String = withTimeoutOrNull(300) { slowFetch() } ?: \"cached\""
+ },
+ {
+  "id": "flow-even-squares",
+  "title": "Transform a flow",
+  "chapter": "flow-basics",
+  "task": "Complete <code>evenSquares(numbers)</code> so it returns a flow of the <strong>squares of the even numbers</strong> from the input flow, in order.",
+  "hint": "Chain `filter { it % 2 == 0 }` and `map { it * it }` on the flow.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\nimport kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.runBlocking\n\nclass TestFlowEvenSquares {\n    @Test fun squaresEvens() { Assert.assertEquals(listOf(4, 16, 36), runBlocking { evenSquares((1..6).asFlow()).toList() }) }\n    @Test fun noEvens() { Assert.assertEquals(listOf<Int>(), runBlocking { evenSquares(flowOf(1, 3)).toList() }) }\n}\n\n//sampleStart\nfun evenSquares(numbers: Flow<Int>): Flow<Int> {\n    TODO()\n}\n//sampleEnd",
+  "solution": "import kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.runBlocking\n\nfun evenSquares(numbers: Flow<Int>): Flow<Int> = numbers.filter { it % 2 == 0 }.map { it * it }"
+ },
+ {
+  "id": "flow-catch-fallback",
+  "title": "Recover from a failing flow",
+  "chapter": "flow-in-depth",
+  "task": "<code>riskyNumbers()</code> emits <code>1</code> and <code>2</code>, then throws. Complete <code>safeNumbers()</code> so it returns a flow that emits <code>1</code>, <code>2</code>, then <code>0</code> instead of failing.",
+  "hint": "`riskyNumbers().catch { emit(0) }`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\nimport kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.runBlocking\n\nclass TestFlowCatchFallback {\n    @Test fun recovers() { Assert.assertEquals(listOf(1, 2, 0), runBlocking { safeNumbers().toList() }) }\n}\n\n//sampleStart\nfun riskyNumbers(): Flow<Int> = flow {\n    emit(1)\n    emit(2)\n    throw IllegalStateException(\"Sensor disconnected\")\n}\n\nfun safeNumbers(): Flow<Int> = riskyNumbers()\n//sampleEnd",
+  "solution": "import kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.runBlocking\n\nfun riskyNumbers(): Flow<Int> = flow {\n    emit(1)\n    emit(2)\n    throw IllegalStateException(\"Sensor disconnected\")\n}\n\nfun safeNumbers(): Flow<Int> = riskyNumbers().catch { emit(0) }"
+ },
+ {
+  "id": "stateflow-counter",
+  "title": "Expose state with StateFlow",
+  "chapter": "flow-in-depth",
+  "task": "Complete <code>LikeCounter</code>. It should expose a read-only <code>likes: StateFlow&lt;Int&gt;</code> starting at 0. <code>like()</code> adds one and <code>reset()</code> sets it back to 0.",
+  "hint": "Keep a `private val _likes = MutableStateFlow(0)` and expose `val likes: StateFlow<Int> = _likes.asStateFlow()`. Use `_likes.update { it + 1 }` and `_likes.value = 0`.",
+  "code": "import org.junit.Assert\nimport org.junit.Test\nimport kotlinx.coroutines.flow.*\n\nclass TestStateflowCounter {\n    @Test fun startsAtZero() { Assert.assertEquals(0, LikeCounter().likes.value) }\n    @Test fun likesAdd() { val c = LikeCounter(); c.like(); c.like(); Assert.assertEquals(2, c.likes.value) }\n    @Test fun resets() { val c = LikeCounter(); c.like(); c.reset(); Assert.assertEquals(0, c.likes.value) }\n}\n\n//sampleStart\nclass LikeCounter {\n    val likes: StateFlow<Int> = TODO()\n\n    fun like() {\n        TODO()\n    }\n\n    fun reset() {\n        TODO()\n    }\n}\n//sampleEnd",
+  "solution": "import kotlinx.coroutines.flow.*\n\nclass LikeCounter {\n    private val _likes = MutableStateFlow(0)\n    val likes: StateFlow<Int> = _likes.asStateFlow()\n\n    fun like() {\n        _likes.update { it + 1 }\n    }\n\n    fun reset() {\n        _likes.value = 0\n    }\n}"
+ }
+]

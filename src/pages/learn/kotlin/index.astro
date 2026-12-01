@@ -1,0 +1,199 @@
+---
+import { Code } from 'astro:components';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { ktChapters, ktTopicsOf, KT_STAGES } from '../../../lib/kotlin-course';
+import exercises from '../../../data/kotlin-exercises.json';
+import { ktSummaries } from '../../../data/kotlin-summaries';
+import '../../../styles/academy.css';
+
+const chs = await ktChapters();
+const data = chs.map((c) => ({ c, topics: ktTopicsOf(c) }));
+const topicCount = data.reduce((n, d) => n + d.topics.length, 0);
+const coreCount = data.reduce((n, d) => n + d.topics.filter((t) => !t.optional).length, 0);
+const runnable = chs.reduce((n, c) => n + ((c.body || '').match(/class="kt-code"/g) || []).length, 0);
+const minutes = chs.reduce((n, c) => n + c.data.minutes, 0);
+const stages = [1, 2, 3, 4].map((s) => ({ n: s, ...KT_STAGES[s], items: data.filter((d) => d.c.data.stage === s) }));
+const drawer = Object.fromEntries(data.flatMap(({ topics }) => topics.map((t) => [t.key, { t: t.title, c: t.chapter, ct: t.chapterTitle, n: t.chapterNum, s: ktSummaries[t.key] ?? t.summary, sn: t.snippet, o: t.optional, p: t.exercise }])));
+const order = data.flatMap(({ topics }) => topics.map((t) => t.key));
+const rmData = {
+  drawer, order, total: topicCount, base: '/learn/kotlin',
+  playBase: '/learn/kotlin/practice#ex-', playTitles: Object.fromEntries(exercises.map((e) => [e.id, e.title])),
+  finishHref: '/learn/kotlin/practice', finishText: 'Keep going with the practice exercises.',
+};
+const heroCode = `data class Course(val name: String, val lessons: Int)
+
+fun main() {
+    val courses = listOf(
+        Course("Kotlin Basics", 6),
+        Course("Coroutines", 2),
+    )
+    courses.filter { it.lessons > 3 }
+        .forEach { println("Start with \${it.name}") }
+}`;
+const title = 'Kotlin Roadmap: Learn Kotlin Interactively | Akshat Kacodia';
+const description = `A free, beginner-friendly Kotlin course: a clickable roadmap of ${chs.length} chapters from the basics to coroutines and Flow, ${runnable} runnable examples and ${exercises.length} auto-checked exercises in your browser.`;
+---
+<Base title={title} description={description} active="learn">
+  <section class="ac-hero">
+    <div class="glow glow--kt" aria-hidden="true"></div>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="container ac-hero__grid">
+      <div class="ac-hero__copy">
+        <span class="tag"><Icon name="spark" size={14} /> Free · No sign-up · Runs in your browser</span>
+        <h1 class="h1">Learn Kotlin From Your First Line to Coroutines</h1>
+        <p class="lead">Short lessons in plain English, every example runnable and editable on the page, and exercises that check your code as you go.</p>
+        <div class="ac-hero__cta">
+          <a class="btn btn--primary" href={`/learn/kotlin/${chs[0].id}`}>Start lesson 1 <Icon name="arrow" size={16} /></a>
+          <a class="btn" href="#roadmap"><Icon name="map" size={16} /> See the roadmap</a>
+        </div>
+        <p class="ac-hero__fine">Your progress is saved in this browser. Nothing to install to start.</p>
+      </div>
+      <div class="kt-hero card card--glass">
+        <div class="kt-hero__bar"><span class="kt-code__lang"><i></i>Try it now</span><span>Edit the code and press ▶</span></div>
+        <div class="kt-hero__ed" data-hero-editor><Code code={heroCode} lang="kotlin" theme="github-dark-default" /></div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="ac-resume" data-resume>
+        <div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div>
+        <p><span data-resume-text>Pick up where you left off</span><small data-resume-sub></small></p>
+        <a class="btn btn--primary btn--sm" href="#" data-resume-link>Continue <Icon name="arrow" size={14} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-label="Course at a glance">
+    <div class="ac-stats" data-reveal>
+      <div><b>{chs.length}</b><span>Chapters in 4 levels</span></div>
+      <div><b>{coreCount}</b><span>Core topics (+{topicCount - coreCount} optional)</span></div>
+      <div><b>{runnable}</b><span>Runnable examples</span></div>
+      <div><b>{exercises.length}</b><span>Auto-checked exercises</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap" aria-labelledby="rm-title">
+    <div class="container">
+      <header class="head">
+        <span class="tag"><Icon name="map" size={14} /> The roadmap</span>
+        <h2 class="h2" id="rm-title">Your Path Through Kotlin</h2>
+        <p class="lead">New to programming or new to Kotlin? Start at Level 1 and go top to bottom. Click a chapter to open its lesson, or a topic for a quick summary and example. About {Math.round(minutes / 60)} hours of reading in all.</p>
+      </header>
+
+      <ul class="rm-legend" aria-label="Legend">
+        <li><span class="lg lg--ch"></span>Chapter: opens the lesson</li>
+        <li><span class="lg lg--t"></span>Topic: quick summary</li>
+        <li><span class="lg lg--opt"></span>Optional: skip on a first pass</li>
+        <li><span class="lg lg--done"></span>Done</li>
+      </ul>
+
+      <div class="rm-bar" role="toolbar" aria-label="Filter the roadmap">
+        <div class="rm-filters" data-filters>
+          <button type="button" aria-pressed="true" data-f="all">All</button>
+          <button type="button" aria-pressed="false" data-opt>Hide optional</button>
+        </div>
+        <label class="rm-search">
+          <span class="sr-only">Search topics</span>
+          <Icon name="search" size={16} />
+          <input type="search" placeholder="Search, e.g. null, lambda, flow" data-search autocomplete="off" />
+        </label>
+        <div class="rm-meter"><div class="ring" data-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-ring-text>0%</b></div><span><b data-done-count>0</b> of {topicCount} topics</span></div>
+      </div>
+
+      <div class="rm rm--kt" data-rm>
+        <div class="rm__spine" aria-hidden="true"><div class="rm__fill"></div><div class="rm__head"></div></div>
+        {stages.map((s) => (
+          <section class="rm__level" data-level={s.n} aria-labelledby={`lv-${s.n}`}>
+            <header class="rm__lvhead">
+              <span class="rm__lvnum">Level {s.n}</span>
+              <h3 id={`lv-${s.n}`}>{s.name}</h3>
+              <p>{s.note}</p>
+            </header>
+            {s.items.map(({ c, topics }) => {
+              const idx = topics.map((t, i) => ({ t, i }));
+              const left = idx.filter(({ i }) => i % 2 === 0);
+              const right = idx.filter(({ i }) => i % 2 === 1);
+              const chip = ({ t, i }: { t: typeof topics[number]; i: number }) => (
+                <button type="button" class:list={['tp', { 'tp--opt': t.optional }]} style={`--o:${i + 1}`} data-topic={t.key} data-title={t.title.toLowerCase()} data-opt={t.optional ? '' : undefined}>
+                  <i aria-hidden="true"></i><span>{t.title}</span>{t.optional && <em>optional</em>}
+                </button>
+              );
+              return (
+                <article class="rm__row" data-ch={c.id} data-track="Kotlin">
+                  <svg class="rm__wires" aria-hidden="true"></svg>
+                  <div class="rm__side rm__side--l">{left.map(chip)}</div>
+                  <a class="rm__hub" href={`/learn/kotlin/${c.id}`} data-hub>
+                    {c.data.order === 1 && <span class="rm__start">Start here</span>}
+                    <small><span>Chapter {c.data.order}</span><span>{c.data.minutes} min</span></small>
+                    <b>{c.data.title}</b>
+                    <span class="rm__hubfoot"><span class="bar" data-bar><i></i></span><span data-count-text>0/{topics.length}</span></span>
+                  </a>
+                  <div class="rm__side rm__side--r">{right.map(chip)}</div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
+        <p class="rm__empty" data-empty><span>No topics match. Try another word, or clear the filter.</span></p>
+        <div class="rm__finish"><span><Icon name="trophy" size={16} /> Finished? Test yourself with the <a href="/learn/kotlin/practice">practice exercises</a>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title" style="padding-top:0">
+    <div class="container">
+      <header class="head" data-reveal>
+        <span class="tag"><Icon name="book" size={14} /> How it works</span>
+        <h2 class="h2" id="how-title">Read It, Run It, Then Write Your Own</h2>
+      </header>
+      <div class="ac-how">
+        <article class="card" data-reveal>
+          <span class="ico"><Icon name="book" size={20} /></span>
+          <h3>Read a short lesson</h3>
+          <p>Each topic explains one idea in plain English, with the mistakes beginners actually make called out.</p>
+        </article>
+        <article class="card" data-reveal data-delay="1">
+          <span class="ico"><Icon name="play" size={20} /></span>
+          <h3>Run every example</h3>
+          <p>Every example is a live editor. Predict the output, press ▶, then change the code and see what breaks. All outputs were checked against a real Kotlin compiler.</p>
+        </article>
+        <article class="card" data-reveal data-delay="2">
+          <span class="ico"><Icon name="trophy" size={20} /></span>
+          <h3>Solve exercises</h3>
+          <p>{exercises.length} exercises with hidden tests. Write the code, run it, and it's marked solved when every test passes.</p>
+        </article>
+      </div>
+      <p style="text-align:center;margin-top:2.5rem"><a class="btn btn--primary" href="/learn/kotlin/practice"><Icon name="terminal" size={16} /> Open the practice page</a></p>
+    </div>
+  </section>
+
+  <div class="drawer" data-drawer aria-hidden="true">
+    <div class="drawer__scrim" data-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+      <div class="drawer__top"><span class="drawer__crumb" data-dr-crumb></span><button type="button" class="drawer__x" data-close aria-label="Close"><Icon name="close" size={16} /></button></div>
+      <div class="drawer__body">
+        <span class="pill" data-dr-opt hidden>Optional on a first pass</span>
+        <h3 id="dr-title" data-dr-title></h3>
+        <p class="drawer__sum" data-dr-sum></p>
+        <div data-dr-snip-wrap hidden><p class="drawer__label">Example</p><div class="drawer__snip"><pre><code></code></pre><button type="button" class="copy">Copy</button></div></div>
+        <div data-dr-cmds-wrap hidden><div class="cmds" data-dr-cmds></div></div>
+        <div class="drawer__actions">
+          <a class="btn btn--primary" href="#" data-dr-read><Icon name="book" size={16} /> Read and run it in the lesson</a>
+          <a class="btn" href="#" data-dr-play hidden><Icon name="terminal" size={16} /> Practise</a>
+          <button type="button" class="btn drawer__done" data-dr-done aria-pressed="false"><Icon name="check" size={16} /> <span>Mark as learned</span></button>
+        </div>
+      </div>
+      <div class="drawer__nav"><button type="button" data-dr-prev><small>Previous</small><span></span></button><button type="button" data-dr-next><small>Next</small><span></span></button></div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="rm-data" set:html={JSON.stringify(rmData).replace(/</g, '\\u003c')} />
+  <script type="application/json" id="hero-code" set:html={JSON.stringify(heroCode).replace(/</g, '\\u003c')} />
+  <script>
+    import { initRoadmap } from '../../../scripts/git/roadmap.js';
+    import { mountScratchpad } from '../../../scripts/kotlin/kotlin.js';
+    initRoadmap();
+    const ed = document.querySelector('[data-hero-editor]');
+    if (ed) mountScratchpad(ed, JSON.parse(document.getElementById('hero-code').textContent));
+  </script>
+</Base>

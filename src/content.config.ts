@@ -35,4 +35,20 @@ const fox = defineCollection({
   }),
 });
 
-export const collections = { git, fox };
+// Kotlin course: basics to coroutines and Flow, with runnable examples
+const kotlin = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/kotlin', generateId: ({ entry }) => entry.replace(/^\d+-/, '').replace(/\.md$/, '') }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    order: z.number(),
+    stage: z.number().int().min(1).max(4),
+    minutes: z.number(),
+    topics: z.array(z.string()),
+    optional: z.array(z.string()).default([]),
+    exercises: z.array(z.string()).default([]),
+    quiz: z.array(z.object({ q: z.string(), code: z.string().optional(), options: z.array(z.string()), answer: z.number(), why: z.string() })).default([]),
+  }),
+});
+
+export const collections = { git, fox, kotlin };

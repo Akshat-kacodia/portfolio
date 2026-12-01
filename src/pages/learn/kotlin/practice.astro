@@ -1,0 +1,85 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { ktChapters } from '../../../lib/kotlin-course';
+import exercises from '../../../data/kotlin-exercises.json';
+import '../../../styles/academy.css';
+
+const chs = await ktChapters();
+const groups = chs.map((c) => ({ c, items: exercises.filter((e) => e.chapter === c.id) })).filter((g) => g.items.length);
+const scratch = `fun main() {
+    val name = "Kotlin"
+    println("Hello, $name!")
+
+    // Try anything here: everything from the course works.
+    val squares = (1..5).map { it * it }
+    println(squares)
+}`;
+---
+<Base title="Kotlin Practice: Exercises and Playground | Akshat Kacodia" description={`${exercises.length} Kotlin exercises that check your code with hidden tests, plus a free editor to try anything in your browser.`} active="learn">
+  <section class="cs-hero">
+    <div class="glow glow--kt" aria-hidden="true"></div>
+    <div class="container kp-hero">
+      <a class="cs-back" href="/learn/kotlin"><Icon name="arrow-left" size={14} /> Kotlin roadmap</a>
+      <h1 class="h1">Kotlin Practice</h1>
+      <p class="lead">{exercises.length} exercises, one or two per chapter. Write the code, press ▶, and hidden tests check it. Solved ones are saved in this browser.</p>
+      <div class="kp-meter">
+        <div class="ring" data-kp-ring style="--p:0"><svg viewBox="0 0 56 56"><circle class="ring__bg" cx="28" cy="28" r="24" /><circle class="ring__fg" cx="28" cy="28" r="24" pathLength="1" /></svg><b data-kp-pct>0%</b></div>
+        <span><b data-kp-count>0</b> of {exercises.length} solved</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container kp">
+    <nav class="kp-nav" aria-label="Exercises by chapter">
+      <a href="#scratchpad" class="kp-nav__pad"><Icon name="terminal" size={14} /> Free editor</a>
+      {groups.map(({ c, items }) => (
+        <div class="kp-nav__group">
+          <p>{c.data.order}. {c.data.title}</p>
+          {items.map((e) => <a href={`#ex-${e.id}`} data-kp-link={e.id}><i aria-hidden="true"></i>{e.title}</a>)}
+        </div>
+      ))}
+    </nav>
+
+    <div class="kp-main">
+      <section id="scratchpad" class="kp-pad card" aria-labelledby="pad-title">
+        <h2 id="pad-title">Free Editor</h2>
+        <p>Try any Kotlin here. It runs on JetBrains' Kotlin Playground server, with coroutines available.</p>
+        <div class="kp-pad__ed" data-scratchpad><pre><code>{scratch}</code></pre></div>
+      </section>
+
+      {groups.map(({ c, items }) => (
+        <section class="kp-group" aria-labelledby={`g-${c.id}`}>
+          <header class="kp-group__head">
+            <h2 id={`g-${c.id}`}><span>Chapter {c.data.order}</span>{c.data.title}</h2>
+            <a href={`/learn/kotlin/${c.id}`}>Read the lesson <Icon name="arrow" size={12} /></a>
+          </header>
+          {items.map((e) => (
+            <div class="kt-ex" id={`ex-${e.id}`} data-ex={e.id} data-title={e.title} data-hint={e.hint} data-code={e.code} data-solution={e.solution}>
+              <p class="kt-ex__label">Exercise</p>
+              <h3 class="kt-ex__title">{e.title}</h3>
+              <div class="kt-ex__task" set:html={`<p>${e.task}</p>`} />
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <script type="application/json" id="kp-scratch" set:html={JSON.stringify(scratch).replace(/</g, '\\u003c')} />
+  <script>
+    import { initKotlin, mountScratchpad } from '../../../scripts/kotlin/kotlin.js';
+    import { load } from '../../../scripts/git/progress.js';
+    initKotlin(document.querySelector('.kp-main'));
+    mountScratchpad(document.querySelector('[data-scratchpad]'), JSON.parse(document.getElementById('kp-scratch').textContent));
+    const ids = [...document.querySelectorAll('[data-kp-link]')].map((a) => a.dataset.kpLink);
+    const paint = () => {
+      const p = load(); const n = ids.filter((id) => p.challenges[id]).length;
+      document.querySelector('[data-kp-count]').textContent = String(n);
+      document.querySelector('[data-kp-pct]').textContent = `${Math.round((n / ids.length) * 100)}%`;
+      document.querySelector('[data-kp-ring]').style.setProperty('--p', String(n / ids.length));
+      document.querySelectorAll('[data-kp-link]').forEach((a) => a.classList.toggle('is-done', !!p.challenges[a.dataset.kpLink]));
+    };
+    paint(); addEventListener('git-progress', paint);
+  </script>
+</Base>

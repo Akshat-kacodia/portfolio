@@ -1,7 +1,6 @@
 // Lesson page behaviour: live demos, copy buttons, ToC scroll-spy,
 // per-topic ticks, chapter completion and the quiz.
 import { load, setTopic, setChapter, setQuiz, setLast } from './progress.js';
-import { mountAllLive } from './live.js';
 import { copy } from './roadmap.js';
 
 export function initLesson() {
@@ -10,7 +9,8 @@ export function initLesson() {
   const prose = root.querySelector('[data-prose]');
   setLast(location.pathname);
 
-  mountAllLive(prose);
+  // git demos load the simulator only on pages that have one
+  if (prose.querySelector('.git-live')) import('./live.js').then((m) => m.mountAllLive(prose));
 
   /* copy buttons on code blocks */
   prose.querySelectorAll('pre').forEach((pre) => {
@@ -101,6 +101,7 @@ export function initLesson() {
       Q.forEach((q, qi) => {
         const el = document.createElement('div'); el.className = 'quiz__q';
         const p = document.createElement('p'); p.textContent = `${qi + 1}. ${q.q}`; el.appendChild(p);
+        if (q.code) { const pre = document.createElement('pre'); pre.className = 'quiz__code'; const c = document.createElement('code'); c.textContent = q.code.replace(/\n$/, ''); pre.appendChild(c); el.appendChild(pre); }
         const opts = document.createElement('div'); opts.className = 'quiz__opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', `Question ${qi + 1}`);
         // shuffle the options each time so the right answer isn't always in the same slot
         const order = q.options.map((_, i) => i).sort(() => Math.random() - 0.5);
