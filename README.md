@@ -117,3 +117,13 @@ Lessons live in `src/content/kotlin/` (4 levels). Frontmatter: `stage` (1–4), 
 - These files were generated from authoring sources by a script that compiled and ran every example, code quiz and exercise solution with Kotlin 2.4.21, so the outputs and answers are real. If you edit an example by hand, re-check its output.
 
 Kotlin progress is stored separately (`kotlin-academy:v1` in localStorage).
+
+## Study helper (Ask AI)
+
+Every lesson page (Git, Kotlin, Fox) has an AI study helper. Select text and a small toolbar offers **Copy** or **Ask AI**; the **Ask AI** button at the bottom right asks about the section you're reading. The helper sends the question, the selected text and the current section's text to `/api/ask`.
+
+- `api/ask.js` is a Vercel Function, so the API key never reaches the browser. It can use `GEMINI_API_KEY` (free tier from Google AI Studio), `NVIDIA_API_KEY` (free trial key from build.nvidia.com, OpenAI-compatible; `NVIDIA_MODELS` lists the models to try in order) and/or `ANTHROPIC_API_KEY`. With several keys set, the next provider is used when one is rate-limited or down. See `.env.example`.
+- NVIDIA's free key is for prototyping and learning only; its trial terms don't allow production use, so switch to Gemini or a paid key before the site goes public.
+- It answers only questions about the guide's topic. For anything else, and when the daily limit is reached (20 per browser, plus a best-effort server cap), the helper isn't set up, or the network fails, it shows **Ask ChatGPT** / **Ask Claude** links with the question already filled in.
+- `npm run dev` doesn't run Vercel Functions, so locally the helper says it isn't switched on. Use `npx vercel dev` with a `.env.local` to try it end to end.
+- Front end: `src/scripts/ask/ask.js` and `src/styles/ask.css`, loaded by the three `[slug].astro` lesson pages.

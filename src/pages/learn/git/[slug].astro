@@ -5,6 +5,7 @@ import Icon from '../../../components/ui/Icon.astro';
 import { chapters, topicsOf, STAGES } from '../../../lib/git-course';
 import { byId } from '../../../scripts/git/challenges.js';
 import '../../../styles/academy.css';
+import '../../../styles/ask.css';
 
 export async function getStaticPaths() {
   const all = await chapters();
@@ -130,9 +131,11 @@ const hasOs = (entry.body || '').includes('data-os-tabs');
   </div>
 
   <script>
+    import { initAsk } from '../../../scripts/ask/ask.js';
     import { initLesson } from '../../../scripts/git/lesson.js';
     import { initOs } from '../../../scripts/git/os.js';
     initOs();
     initLesson();
+    initAsk({ course: 'git' });
   </script>
 </Base>
