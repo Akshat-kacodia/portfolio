@@ -4,7 +4,7 @@ tagline: "The four states, playWhenReady vs isPlaying, every listener callback t
 order: 5
 stage: 2
 track: Course
-minutes: 25
+minutes: 30
 topics:
   - "The Four Player States"
   - "playWhenReady, isPlaying and Suppression"
@@ -138,6 +138,24 @@ player.addListener(object : Player.Listener {
 > [!NOTE]
 > Listener callbacks run on the application (main) thread. Keep them cheap: update state and return. Several events in one loop iteration are delivered individually *and* summarised in `onEvents`, so don't do the same work twice.
 
+### A normal session, as the listener sees it
+It's much easier to use the callbacks once you've seen the order they arrive in. Here is a typical on-demand session, start to finish (attach `EventLogger` from Ch. 16 and you'll see this in Logcat):
+
+| You do | Callbacks you receive (roughly in this order) |
+|---|---|
+| `setMediaItem(item)` | `onTimelineChanged(…, PLAYLIST_CHANGED)`, `onMediaItemTransition(item, PLAYLIST_CHANGED)` |
+| `prepare()` | `onPlaybackStateChanged(STATE_BUFFERING)` |
+| (manifest loaded) | `onTimelineChanged(…, SOURCE_UPDATE)`: duration is now known; `onTracksChanged(tracks)`: menus can be built |
+| (first segments decoded) | `onVideoSizeChanged(1280×720)`, `onRenderedFirstFrame()`, `onPlaybackStateChanged(STATE_READY)` (the first frame and READY arrive close together; either can come first) |
+| `play()` | `onPlayWhenReadyChanged(true, USER_REQUEST)`, `onIsPlayingChanged(true)` |
+| (network dips, buffer empties) | `onPlaybackStateChanged(STATE_BUFFERING)`, `onIsPlayingChanged(false)`, … then `STATE_READY`, `onIsPlayingChanged(true)` |
+| `seekTo(600_000)` | `onPositionDiscontinuity(old, new, SEEK)`, then usually `STATE_BUFFERING` → `STATE_READY` |
+| (ABR switches up) | `onVideoSizeChanged(1920×1080)` when the new rendition reaches the screen |
+| (end of content) | `onPlaybackStateChanged(STATE_ENDED)`, `onIsPlayingChanged(false)` |
+| (or a fatal error) | `onPlayerError(error)`, then `onPlaybackStateChanged(STATE_IDLE)` |
+
+Two things to notice. First, `onIsPlayingChanged` tracks the *combination* of "user wants to play" and "player is able to play", which is why it flips on every stall: that's exactly what you want for a play/pause icon and for counting watch time. Second, each `onEvents` call wraps up the individual callbacks that happened in the same step, so "STATE_BUFFERING + isPlaying false" arrives as one batch you can handle once.
+
 ## onEvents vs Individual Callbacks
 `onEvents` is always called **after** the individual callbacks for the same batch. Google's guidance on which to use:
 
@@ -184,6 +202,8 @@ player.createMessage { messageType, payload -> showOverlay(payload as KeyPlay) }
     .setDeleteAfterDelivery(false)                      // fire every time (after seeks/repeats), not just once
     .send()
 ```
+
+How it works: `createMessage` registers a target (the lambda). `setPosition(0, 120_000)` says "deliver this when the first playlist item reaches 2:00". The playback thread checks pending messages as it advances, so delivery is accurate to the frame, without you running a timer. `setLooper(Looper.getMainLooper())` makes the lambda run on the main thread, which you need for UI work like showing an overlay (the default is the playback thread, where touching views would crash). With `setDeleteAfterDelivery(false)` the message stays registered, so a viewer who seeks back past 2:00 sees the overlay again.
 
 ## Tracking Position and Time
 Position isn't pushed by a callback (it changes every frame), so you poll it. The course polls once a second while playing:
@@ -246,6 +266,17 @@ AndroidExternalSurface(modifier = Modifier.aspectRatio(ui.videoAspectRatio)) {
 
 > [!DOCS]
 > Google's hello-world guide recommends initialising the player in `onStart` and releasing it in `onStop` on API 24+ (multi-window means a paused Activity can still be visible). The course instead keeps the instance in a ViewModel and only *stops* it in `onStop`, which avoids rebuilding the player on every background/foreground. Both are valid; what matters is that nothing keeps loading or holding decoders while you're invisible, unless you deliberately support background audio through a `MediaSessionService` (Ch. 12).
+
+### What goes wrong when a lifecycle call is missing
+Each row in the table above prevents a specific bug. Knowing the symptom helps you work backwards from a bug report:
+
+| Missing or wrong | Symptom | Why |
+|---|---|---|
+| No `stop()` (or `pause()` + release) in `onStop` | Battery and data drain in the background; memory climbs each time the user re-opens a video; eventually `OutOfMemoryError` | The player keeps downloading and buffering for a screen nobody can see |
+| No `release()` when the screen is gone for good | The *next* video fails with decoder error 4001, especially on Fire TV | The old player still holds the hardware decoder, and the device has only one or two |
+| Player built with an **Activity** context and kept in a ViewModel | A whole Activity (and its views) stays in memory after rotation | The ViewModel outlives the Activity but still references it |
+| No `clearVideoSurface()` when the surface is destroyed | Black video or a log line like "surface abandoned" when coming back; sometimes a decoder error | The decoder is still trying to draw onto a surface that no longer exists |
+| `setMediaItem()` called again in every `onStart` | Returning from the background restarts the video from 0:00 | `setMediaItem()` resets the position by default. After `stop()`, the player keeps its item and position, so calling just `prepare()` + `play()` resumes where the viewer left off |
 
 **Rotation and full screen.** The course sets `android:configChanges="orientation|screenSize"` on `PlaybackActivity`, hides system bars with `WindowInsetsControllerCompat(window, view).hide(WindowInsetsCompat.Type.systemBars())`, and switches `requestedOrientation` for full screen. Without the `configChanges` line, locking to landscape destroys and recreates the Activity, and in the split-view lab the two surfaces left composition without releasing their players: a leak.
 

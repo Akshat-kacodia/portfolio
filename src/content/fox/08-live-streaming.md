@@ -4,7 +4,7 @@ tagline: "The live window, the live edge and target offset, catching up with pla
 order: 8
 stage: 3
 track: Beyond the course
-minutes: 27
+minutes: 34
 topics:
   - "Why Live Is Different"
   - "The Live Window and Live Edge"
@@ -99,6 +99,16 @@ arrow seg3 edge "live offset" a from=b to=b my=150
 
 <div class="fx-box" data-fx="live"><p class="fx-title">Live window simulator</p></div>
 
+**The numbers, tick by tick.** Take a 2-minute live window with 2-second segments, and a viewer watching 6 seconds behind real time:
+
+| Wall clock | Window covers | `duration` | `currentPosition` | `currentLiveOffset` |
+|---|---|---|---|---|
+| 20:15:00 | 20:12:58 → 20:14:58 | 120 s | 116 s | 6 s |
+| 20:15:02 | 20:13:00 → 20:15:00 | 120 s | 116 s | 6 s |
+| 20:15:04 | 20:13:02 → 20:15:02 | 120 s | 116 s | 6 s |
+
+The viewer is watching new action every second, yet `currentPosition` stays at about 116 s, because both the window start and the playhead move forward together. Between refreshes the position creeps up by up to 2 s, then the window slides and it "jumps back". That's why a live seek bar built on `currentPosition` and `duration` looks frozen near the right end, and why live UIs show either the live offset ("−0:06") or the wall-clock time of the playhead instead. (The edge sits a couple of seconds behind the wall clock in this example because the newest segment has to be fully encoded and packaged before it can appear.)
+
 ## Monitoring a Live Stream in Code
 Every window update fires `onTimelineChanged`. What you can read, per Google's live guide:
 
@@ -161,6 +171,8 @@ val player = ExoPlayer.Builder(context)
     .build()
 ```
 
+**How long catching up takes.** Suppose a rebuffer leaves the viewer 10 s behind live when the target is 6 s. At a maximum speed of 1.03×, the player gains 0.03 s on real time for every second it plays, so closing the 4 s gap takes about 4 ÷ 0.03 ≈ **133 seconds**, a bit over two minutes. That's deliberate: a big jump would mean skipping action, and anything faster than a few percent becomes audible. If you need to get back to live *now* (a "Go live" button), seek with `seekToDefaultPosition()` instead of waiting.
+
 **Speed adjustment** is how ExoPlayer stays near the target without skipping: after a rebuffer it plays slightly slower (moving away from the edge to build buffer), and when the network is healthy it plays slightly faster to return. It's on by default for low-latency streams; set min and max speed to `1.0f` to disable it, or to other values to enable it for regular live streams. At ±3% viewers don't notice; audio pitch is corrected.
 
 The five `LiveConfiguration` values: `targetOffsetMs` (aim), `minOffsetMs` / `maxOffsetMs` (hard limits even while adapting), `minPlaybackSpeed` / `maxPlaybackSpeed` (how much it may slow down or catch up). `DefaultLivePlaybackSpeedControl`'s own knobs:
@@ -188,6 +200,8 @@ override fun onPlayerError(error: PlaybackException) {
 }
 ```
 
+**Why it happens, in numbers.** With the 2-minute window from the table above, a viewer who pauses at 6 s behind real time has about 116 s of stream behind them (their `currentPosition`). While they're paused, real time keeps moving and the window slides forward 1 s per second. After about **116 seconds** of pause, the segment they stopped on is no longer in the playlist; when they press play, the player asks for media that the CDN no longer lists, and the error above is raised. A long rebuffer on a very slow network can cause the same thing without any pause.
+
 Also handle the product side: a user who paused a game for 10 minutes on a 2-minute window should land at live with a toast ("You're back at live"), not an error screen. With a long DVR window, resume where they paused instead.
 
 ## Where Latency Comes From
@@ -202,6 +216,8 @@ Also handle the product side: a user who paused a game for 10 minutes on a 2-min
 | **Player start offset** | **≈ 3 × target duration for HLS** | **Player: target offset** |
 | **Player buffer and ABR** | 1 s – tens of s | **Player** |
 
+**Adding it up.** With classic 6-second HLS segments: contribution 2 s + encoding 2 s + packaging one 6 s segment + CDN 0.5 s + the player's default start offset of 3 × 6 = 18 s gives about **28 s** behind real time, before any rebuffers. Cut segments to 2 s and the packaging term becomes 2 s and the start offset 6 s: about **12.5 s**. The player-side terms are the biggest ones, which is why "low latency" is largely a player and packaging problem, and why the next section is about shrinking what the player has to wait for.
+
 > [!FOX]
 > Fox says its Super Bowl LIX stream ran about **1 second ahead of over-the-air broadcast**; reading its slide, Tubi's apps ranged from ~1 s ahead (iOS on 5G) to ~+3 s on Fire TV and +19 s on Roku, while third-party live TV services were 30–45 s behind <span class="ev ev--c">Confirmed</span>. For Super Bowl LVII (2023) Fox reported video "less than one second behind the antenna feed", while raising its non-4K default from 720p to 1080p and adding 4K HDR; the stream reached 7M+ viewers, after World Cup tests at up to 2M <span class="ev ev--c">Confirmed</span>. Mayur Srinivasan (then VP, Video and Player Engineering) said the team tuned details like **scorecard visibility and "confetti moments" on poor connections**: the hardest frames to encode are exactly the ones fans care about. Lower latency and fewer rebuffers pull in opposite directions: your target offset and speed limits are that trade-off in code. Fox's 2026 NAB talk on FOX One lists "ultra-low latency" as a pillar.
 
@@ -214,6 +230,15 @@ Shorter segments alone don't get you below a few seconds. The low-latency extens
 - **Blocking playlist reload** (`_HLS_msn` / `_HLS_part` query params): the server answers the playlist request only when the next part is ready, so no polling.
 - **Delta updates** (`_HLS_skip`): send only the end of a long playlist.
 - `#EXT-X-SERVER-CONTROL:PART-HOLD-BACK=…` tells the player how close to the edge it may play.
+
+**How the pieces work together, request by request.** Say segments are 4 s long and split into four 1-second parts. Segment 100 is being encoded right now:
+
+1. The player asks for the playlist with `?_HLS_msn=100&_HLS_part=2`, meaning "reply when part 2 of segment 100 exists". The server **holds the request open** instead of answering with an unchanged playlist.
+2. The moment part 100.2 is published, the server replies with the updated playlist. The playlist ends with a **preload hint** naming part 100.3, which doesn't exist yet.
+3. The player immediately requests part 100.3 from the hint. The CDN again holds the request open and starts sending bytes as soon as the encoder produces them.
+4. Meanwhile the player asks for the next playlist update (`_HLS_part=3`), and the cycle repeats.
+
+The player never polls blindly and never waits for a whole 4-second segment: new media arrives within a fraction of a second of being encoded, so it can play 2–3 s behind real time instead of 12–30 s.
 
 **Low-latency DASH** uses CMAF chunks delivered with HTTP chunked transfer, plus `ServiceDescription` latency targets in the MPD. ExoPlayer supports both; the "community" LL-HLS variant is not supported.
 

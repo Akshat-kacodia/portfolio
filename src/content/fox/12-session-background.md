@@ -4,7 +4,7 @@ tagline: "Everything that connects the player to the rest of Android: notificati
 order: 12
 stage: 4
 track: Beyond the course
-minutes: 25
+minutes: 30
 topics:
   - "Why a MediaSession"
   - "Adding a MediaSession"
@@ -78,6 +78,16 @@ arrow mc ms "IPC" a
 
 A `MediaSession` publishes **what's playing and its state**, and accepts **commands** (play, pause, seek, next) from anything on the device: the system media notification, the lock screen, headset and Bluetooth buttons, TV remotes and voice ("Hey Google, pause"), Wear OS and Android Auto. With Media3, the session wraps your `Player`, so commands go straight to ExoPlayer and state flows back automatically.
 
+**One button press, end to end.** The viewer presses pause on the lock screen while a game plays:
+
+1. The lock screen is drawn by **System UI**, a different app. It holds a `MediaController` connected to your session over IPC (inter-process communication).
+2. It sends a *pause* command. Your session receives it and, if that controller is allowed the command, calls `player.pause()` on your ExoPlayer.
+3. ExoPlayer pauses. `playWhenReady` becomes false and `isPlaying` becomes false.
+4. The session notices the player's state changed and **publishes** the new state: paused, at position 1:12:05, with this title and artwork.
+5. Every connected controller updates: the lock screen shows a play button, the notification redraws, a connected smartwatch updates too. Your own UI updates through its normal `Player.Listener`.
+
+Nothing in your code handled "lock screen pause". That's the point of the session: you wire the player in once, and every outside surface works through the same `Player` commands.
+
 ## Adding a MediaSession
 Foreground-only playback (the video stops when you leave the screen) still benefits: media keys, TV remote play/pause, Assistant.
 
@@ -139,6 +149,9 @@ class PlaybackService : MediaSessionService() {
 </service>
 ```
 
+> [!BASICS]
+> **What "foreground service" means here.** Android aggressively stops apps that the user isn't looking at, to save battery and memory. A **service** is a part of your app that can run without a screen, and a **foreground** service is one that has promised the user it's doing something they care about, by showing a notification they can see. Media playback is the textbook case: the media notification *is* that promise. Media3's `MediaSessionService` takes care of posting the notification and entering and leaving the foreground state as playback starts and stops, which is why you rarely write that code yourself.
+
 The UI then talks to the service through a **`MediaController`**, which implements `Player`, so your UI code doesn't change:
 
 ```kotlin
@@ -147,6 +160,8 @@ val future = MediaController.Builder(context, token).buildAsync()
 future.addListener({ playerView.player = future.get() }, ContextCompat.getMainExecutor(context))
 // later: MediaController.releaseFuture(future)
 ```
+
+Why is it asynchronous? The controller has to **bind** to the service (Android may need to start it first) and then complete a small handshake in which the session decides which commands this controller may use (`onConnectAsync`). That can take a few milliseconds or more, so `buildAsync()` returns a future instead of blocking the main thread; you attach the controller to the UI once it's ready.
 
 > [!NOTE]
 > Video normally stops in the background; audio-only continuation is a product decision. For a video app, a common pattern is: keep the session in the Activity/ViewModel for video, and only use a service for audio modes. The `onStop` → `stop()` rule from Ch. 5 still applies to video you don't intend to continue.
@@ -223,6 +238,15 @@ How Android itself treats focus changed over time, which explains "it works on m
 | 15+ (target API 35) | Focus can only be requested by the **top app or a foreground service**, otherwise `AUDIOFOCUS_REQUEST_FAILED` |
 
 The expected reactions: transient loss → pause and resume on regain; can-duck → lower volume or pause; **permanent loss → pause and only resume on explicit user action**. ExoPlayer with `handleAudioFocus = true` does all of this for you.
+
+**A phone call during a live game, step by step** (with `handleAudioFocus = true`):
+
+1. The call arrives. The phone app requests transient audio focus; your app loses focus **transiently**.
+2. ExoPlayer suppresses playback: `playbackSuppressionReason` becomes `PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS`, `isPlaying` becomes false, but `playWhenReady` stays **true**, because the user didn't ask to pause.
+3. Your play/pause button, driven by `onIsPlayingChanged` or `Util.shouldShowPlayButton`, shows the right icon without special code.
+4. The call ends and focus comes back. ExoPlayer clears the suppression and playback resumes by itself. For live, the player is now behind the edge by the length of the call; if that's longer than the live window, it hits `BEHIND_LIVE_WINDOW` on resume (Ch. 8), so a live app may prefer to jump to live here.
+
+If instead the user starts music in another app, that's a **permanent** loss: ExoPlayer sets `playWhenReady` to false, and playback only restarts when the user presses play.
 
 - **`setHandleAudioBecomingNoisy(true)`** pauses when headphones are unplugged or Bluetooth disconnects, instead of blasting the speaker.
 - **`setWakeMode(C.WAKE_MODE_NETWORK)`** holds CPU and Wi-Fi locks while playing in the background; use `WAKE_MODE_LOCAL` for local files.

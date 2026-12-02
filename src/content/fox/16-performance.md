@@ -4,7 +4,7 @@ tagline: "The bugs your posting names: find ANRs and leaks with real tools, shav
 order: 16
 stage: 5
 track: Beyond the course
-minutes: 27
+minutes: 31
 topics:
   - "The Toolkit"
   - "ANRs in Media Apps"
@@ -105,6 +105,34 @@ An **ANR** ("Application Not Responding") happens when the main thread is blocke
 - Lock contention between your analytics thread and main.
 
 How to find them: Play Console ANR clusters → reproduce on the same device class → record a **Perfetto trace** → look at what the main thread was doing in the seconds before (long slices, `binder transaction`, `monitor contention`) → move that work off main.
+
+**Worked example: an ANR you could write by accident.** On every track change, this listener rebuilds a quality menu and saves the user's last choice:
+
+```kotlin
+// Before: everything on the main thread
+override fun onTracksChanged(tracks: Tracks) {
+    val json = File(context.filesDir, "prefs.json").readText()        // disk read on main
+    val prefs = Json.decodeFromString<QualityPrefs>(json)             // parsing on main
+    analytics.send(Json.encodeToString(TrackEvent.from(tracks)))     // serialization + maybe a blocking send
+    applyPreferredQuality(prefs)                                      // calls the player
+}
+```
+
+On a Pixel this takes 20 ms and nobody notices. On a Fire TV Stick with slow flash storage, during a live channel switch while the app is also loading images, the disk read can take seconds. The user presses Back during that time, the input isn't handled within 5 s, and Android raises an ANR. A Perfetto trace shows one long slice on the main thread under `onTracksChanged`, with `read` calls beneath it.
+
+```kotlin
+// After: slow work off main, player call back on main
+override fun onTracksChanged(tracks: Tracks) {
+    val event = TrackEvent.from(tracks)            // cheap: just copy what you need
+    scope.launch(Dispatchers.IO) {
+        val prefs = prefsStore.read()              // disk + parsing in the background
+        analytics.enqueue(event)                   // queued, sent in batches
+        withContext(Dispatchers.Main) { applyPreferredQuality(prefs) }   // player is touched on main only
+    }
+}
+```
+
+The callback now returns in microseconds. Even better, read the preferences once at start-up and keep them in memory, so there's nothing to load on a track change.
 
 > [!WARNING]
 > Remember the threading rule (Ch. 4): you can't call the player from a background thread. Do the slow work on a background dispatcher, then post the **result** to main and call the player there.
@@ -209,6 +237,20 @@ arrow e f
 | DRM license | Pre-fetch licenses for likely next content; reuse sessions; keep license server fast |
 | First segments | Start on a **low rendition**; small `bufferForPlaybackMs`; seed `DefaultBandwidthMeter` with a known estimate; short first segments |
 | Decoder + first frame | Keep the surface attached; reuse the player; decoder pre-warming (Media3 1.6+) for playlist transitions |
+
+**A worked budget.** Here is a plausible start-up on a phone, before and after the techniques above (illustrative numbers):
+
+| Term | Before | After | What changed |
+|---|---|---|---|
+| Screen start | 250 ms | 150 ms | Baseline Profile, no main-thread I/O |
+| Auth + entitlement | 400 ms | 0 ms | Fetched while the user was on the details page |
+| Manifest | 200 ms | 120 ms | Prefetched on focus; HLS chunkless preparation |
+| DRM license | 350 ms | 0 ms on the critical path | Requested in parallel with the first segment instead of after it |
+| First segments | 900 ms | 350 ms | Start on a low rung; `bufferForPlaybackMs` 1 s; bandwidth estimate seeded from the last session |
+| Decoder + first frame | 150 ms | 100 ms | Player and surface already created |
+| **Total** | **2.25 s** | **≈ 0.72 s** | |
+
+Two lessons hide in the table. First, the biggest wins came from **removing waits from the critical path** (doing entitlement and the license earlier or in parallel), not from making any one step faster. Second, the first-segment term depends on the rendition: 1 second of video at 1 Mbps is 125 KB, at 6 Mbps it's 750 KB, which on a 10 Mbps connection is the difference between 0.1 s and 0.6 s. That's why players start low and climb.
 
 ## Preloading Feeds and Next Items
 FOX One's mobile app has a vertical **Shorts** feed <span class="ev ev--c">Confirmed</span>. Feeds need the next video to start instantly without running five full players. Media3's **`DefaultPreloadManager`** prepares neighbours by distance from the current item:

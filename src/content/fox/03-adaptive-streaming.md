@@ -4,7 +4,7 @@ tagline: "Read manifests like the player does, and watch ExoPlayer's ABR pick a 
 order: 3
 stage: 1
 track: Course + beyond
-minutes: 27
+minutes: 33
 topics:
   - "Progressive vs Adaptive"
   - "Reading an HLS Playlist"
@@ -120,6 +120,21 @@ ad-break-7/seg0.m4s</pre>
 
 There's no `#EXT-X-ENDLIST` in a live playlist: the player keeps reloading it to discover new segments. VOD playlists end with `#EXT-X-ENDLIST`.
 
+### Watching a live playlist move
+A live media playlist is a **sliding window**: every few seconds the packager adds a new segment at the bottom and drops the oldest from the top. Here is what the player sees across two reloads of the playlist above (target duration 2 s, a five-segment window for brevity):
+
+| Reload | `MEDIA-SEQUENCE` | Segments listed | What the player does |
+|---|---|---|---|
+| 20:15:02 | 184520 | 184520 → 184524 | First load: starts about three target durations (≈6 s) back from the newest segment, so it begins at **184522** (the last three segments, 184522–184524, are its starting buffer) |
+| 20:15:04 | 184521 | 184521 → 184525 | 184520 has slid off the top; **184525** is new. The player only downloads segments it hasn't seen, so it fetches 184525 next |
+| 20:15:06 | 184522 | 184522 → 184526 | Same again: one segment out, one in |
+
+Three consequences that show up as real bugs:
+
+- The player must **reload on time**. If it reloads too slowly (a slow network, a paused app), the segment it wanted may already have slid off the top. ExoPlayer then throws `BehindLiveWindowException` (Ch. 8, Ch. 15).
+- `MEDIA-SEQUENCE` is the glue: the player matches segments across reloads by sequence number, not by file name.
+- The **window length** is how far back a viewer can seek (the DVR window). A five-segment window of 2-second segments is only 10 seconds; services that offer "start over" keep hours.
+
 ## HLS Tag Reference
 The tags you'll actually meet, from RFC 8216 and Apple's low-latency extensions:
 
@@ -182,6 +197,16 @@ DASH puts everything in one XML file, the **MPD**. Its hierarchy is Period → A
 
 Live DASH usually uses `SegmentTemplate` (URL patterns like `seg-$Number$.m4s`) with a `SegmentTimeline`, instead of one file plus byte ranges.
 
+**Worked example: how a live DASH player knows which segment to ask for.** With a template, the MPD doesn't list segment files at all, so the player *calculates* the URL. Suppose:
+
+```xml
+<MPD type="dynamic" availabilityStartTime="2026-11-29T20:00:00Z" …>
+  <SegmentTemplate media="video/$RepresentationID$/seg-$Number$.m4s"
+                   startNumber="1" duration="2" timescale="1"/>
+```
+
+At 20:15:06, the stream has been live for 906 seconds. Each segment is 2 seconds, so the newest *complete* segment is number 906 ÷ 2 = 453 (plus `startNumber` − 1 = 453). The player wants to play a few segments behind that (the live offset, Ch. 8), say segment 450, and requests `video/720p/seg-450.m4s`. This is why **clock accuracy matters in DASH**: if the phone's clock is 10 seconds fast, it asks for segments that don't exist yet and gets HTTP 404s. That's what the `UTCTiming` element is for: it tells the player where to fetch the server's time so it can correct its own clock.
+
 | Concept | HLS | DASH |
 |---|---|---|
 | Manifest | `.m3u8` (multivariant + media playlists) | `.mpd` (one XML) |
@@ -223,7 +248,7 @@ Live DASH usually uses `SegmentTemplate` (URL patterns like `seg-$Number$.m4s`) 
 </div>
 
 ## Segments, CMAF and Byte Ranges
-Segments are typically **2–6 seconds**. Shorter segments mean lower latency and faster ABR reactions, but more requests and less efficient compression (each starts with a keyframe). **CMAF** (fragmented MP4 with common rules) lets Fox's packager produce one set of segments that both HLS and DASH manifests point at, halving storage and CDN cache footprint.
+Segments are typically **2–6 seconds**. Shorter segments mean lower latency and faster ABR reactions, but more requests and less efficient compression (each starts with a keyframe). To feel the trade-off: a 3-hour game cut into **6-second** segments is 1,800 segment requests per viewer for video alone; at **2 seconds** it's 5,400. Multiply by millions of viewers and the CDN request rate triples, even though the total bytes barely change. In return, the player can react to a bandwidth drop within 2 seconds instead of 6, and live latency drops because the player can sit closer to the live edge (it needs a few whole segments in hand). **CMAF** (fragmented MP4 with common rules) lets Fox's packager produce one set of segments that both HLS and DASH manifests point at, halving storage and CDN cache footprint.
 
 The course's 18-step playback sequence (Ch. 4) shows `DashMediaSource` fetching the manifest, then the init segment, then media fragments with **HTTP Range** requests based on `indexRange`. On a live stream, the player also re-fetches the manifest every target duration or so.
 
@@ -296,6 +321,18 @@ ABR is the loop: *measure throughput → estimate bandwidth → pick the best re
 
 Play with it. Drop the network mid-stream and watch the buffer absorb the dip before quality falls:
 
+**How the bandwidth estimate is made.** Every time a segment finishes downloading, `DefaultBandwidthMeter` records one sample: *bytes received ÷ time taken*. It doesn't just use the last sample; it keeps a sliding window of recent samples, weighted by size, and takes the **median**. One unusually fast or slow segment barely moves the estimate, which stops quality flapping on a noisy mobile connection. Before any sample exists, it uses an initial guess based on the network type and country.
+
+**Worked example.** Take the multivariant playlist from earlier (0.8, 1.8, 3.0, 6.0 and 16 Mbps variants) on a phone with a 1080p screen:
+
+1. The estimate is **4 Mbps**. The budget is 4 × 0.7 = **2.8 Mbps**. The best variant at or under 2.8 is **1.8 Mbps (540p)**, so that's selected.
+2. The network improves and the estimate climbs to **6 Mbps**. Budget: 4.2 Mbps, so 3.0 Mbps (720p) now fits. But the buffer holds only 7 s, below the 10 s needed to switch **up**, so the player stays on 540p for now.
+3. A few seconds later the buffer reaches 10 s: it switches up to **720p** at the next segment.
+4. The train enters a tunnel and the estimate falls to **1.5 Mbps** (budget 1.05). Only the 0.8 Mbps variant fits. But the buffer holds 28 s, more than the 25 s "max buffer to switch down", so the player **keeps downloading 720p** and lets the buffer absorb the dip. If the buffer drains below 25 s while the estimate is still low, it drops to 360p.
+
+The 4K variant is never considered on this phone at all: it's HEVC Main10 and larger than the screen, so it's filtered out before ABR runs.
+
+
 <div class="fx-box" data-fx="abr"><p class="fx-title">ABR simulator (simplified ExoPlayer logic)</p></div>
 
 What to notice:
@@ -326,6 +363,8 @@ fun setAutoVideo() {
         .buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO).build()
 }
 ```
+
+What the code is doing, line by line: `trackSelectionParameters` is an immutable settings object, so you never change it in place. `buildUpon()` copies it into a builder; `clearOverridesOfType(C.TRACK_TYPE_VIDEO)` removes any earlier manual video choice; `setOverrideForType(...)` says "for video, use exactly track *N* of this group"; `build()` makes the new settings object; assigning it back to the player triggers a new track selection, which takes effect from the next segment. Leaving the override in place is what turns ABR off for video: the player will stick to that one rendition even if it starts rebuffering, which is why a "manual quality" setting must always offer an **Auto** choice.
 
 Tracks the device can't decode stay in `Tracks` but report `isTrackSupported(i) == false`; hide them from menus. Chapter 7 covers the full `Tracks` and `TrackSelectionParameters` API, including captions and audio languages.
 

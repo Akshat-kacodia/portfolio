@@ -4,7 +4,7 @@ tagline: "D-pad focus, Compose for TV, the Fire TV differences that break assump
 order: 13
 stage: 4
 track: Beyond the course
-minutes: 27
+minutes: 32
 topics:
   - "Why TV Is the Hard Part"
   - "Making an App a TV App"
@@ -130,6 +130,28 @@ On TV the player screen must handle the remote:
 | Back | Hide controls first; exit the player second |
 | Up / Down | **Peek** info (progress, title) **without pausing**; then menus |
 
+**A sketch of the table in code.** A common pattern: while the controls are hidden, the remote's keys act on the player directly; once the controls are showing, the D-pad moves focus between buttons instead.
+
+```kotlin
+override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.action != KeyEvent.ACTION_DOWN || controlsVisible) return super.dispatchKeyEvent(event)
+    val canSeek = player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+    when (event.keyCode) {
+        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+            Util.handlePlayPauseButtonAction(player)   // play ⇄ pause, replay after ENDED
+            showControls()                             // show progress so the user sees what happened
+        }
+        KeyEvent.KEYCODE_DPAD_LEFT  -> if (canSeek) { player.seekTo(player.currentPosition - 10_000); showProgressOnly() }
+        KeyEvent.KEYCODE_DPAD_RIGHT -> if (canSeek) { player.seekTo(player.currentPosition + 10_000); showProgressOnly() }
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> showInfoPeek()   // never pauses
+        else -> return super.dispatchKeyEvent(event)   // media keys, Back: let the system/session handle them
+    }
+    return true
+}
+```
+
+Notice what it *doesn't* do: Left and Right seek without touching `playWhenReady`, so a playing stream keeps playing (Google's TV-PC rule); seeking is skipped when the player says it isn't allowed (an ad, live without DVR); and media keys fall through to the `MediaSession`, which already handles them.
+
 Media3 1.11's Compose `Player` supports a `FocusRequester` for D-pad and keyboard navigation. With Views, `PlayerView` handles D-pad via `dispatchKeyEvent`. In live streams, disable seeking keys where there's no DVR window, and map Right on the live edge to nothing.
 
 ## Google's TV Quality Rules for Video Apps
@@ -208,6 +230,15 @@ More differences Amazon lists:
 - **Tunneled playback:** `DefaultTrackSelector.Parameters` `setTunnelingEnabled(true)` lets the hardware sync audio and video itself (lower CPU, better A/V sync) on supporting TVs. Needs SurfaceView; test carefully, some devices are buggy.
 - **Frame-rate matching:** 23.976 fps movies on a 60 Hz panel judder. `player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS)` (default) asks the display to switch when it can do so seamlessly; Android 12+ supports non-seamless switching if the user allows it.
 - **Output protection:** HDCP over HDMI is enforced by DRM policy (Ch. 10).
+
+> [!BASICS]
+> **Three TV terms in plain words.**
+>
+> - **Passthrough:** normally the TV stick *decodes* audio into plain sound samples and sends those over HDMI. With passthrough it sends the **still-compressed** Dolby stream untouched, and the soundbar decodes it. That's the only way to get Atmos height effects, and it saves the stick's CPU, but the player must be sure the connected device can decode that format, which is what `AudioCapabilities` reports.
+> - **Tunneled playback:** usually the app's audio clock decides when each video frame is shown. In tunnel mode, compressed audio and video go into the hardware together and the chip keeps them in sync itself. Less work for the app and better lip-sync, but the app gives up fine control, and some devices implement it badly.
+> - **Frame-rate matching:** explained with numbers just below.
+
+**Why 24 fps judders on a 60 Hz screen.** A 60 Hz panel shows a new image 60 times a second. A film has 24 frames a second, and 60 ÷ 24 = 2.5, which isn't a whole number. So the TV has to show the frames for an uneven number of refreshes: frame 1 for 3 refreshes, frame 2 for 2, frame 3 for 3, frame 4 for 2 (called **3:2 pulldown**). Half the frames stay on screen 50% longer than the others, which shows up as a stutter during slow camera pans. If the player asks the display to switch to 24 Hz (or 120 Hz, where every frame gets exactly 5 refreshes), every frame is held for the same time and motion is smooth. Live US sports at 59.94 fps already matches a 60 Hz panel, so frame-rate matching matters most for films and for 50 fps feeds from Europe (such as World Cup matches produced abroad).
 
 ## Live Guides and Home Screen Integration
 - **Fire TV Live tab and guide:** Fox channels (FOX NOW era) were among the first TV Everywhere channels in Fire TV's Live tab <span class="ev ev--r">Reported</span>. Amazon's sample uses Android's **TV Input Framework** (`TvInputService`) with ExoPlayer for playback <span class="ev ev--c">Confirmed</span>.

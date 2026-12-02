@@ -4,7 +4,7 @@ tagline: "Where decoded frames actually go: SurfaceView vs TextureView, SurfaceF
 order: 6
 stage: 2
 track: Course + beyond
-minutes: 23
+minutes: 26
 topics:
   - "What a Surface Is"
   - "SurfaceView: a Hole in the Window"
@@ -130,7 +130,7 @@ Google's surface guide adds four facts the course doesn't:
 
 **1. Why SurfaceView wins, in Google's words:** significantly lower power consumption on many devices; more accurate frame timing (smoother video); higher-quality **HDR** output; **secure output** for DRM content; and the ability to render at the **full resolution of the display on Android TV devices that upscale the UI layer**. "`TextureView` should be used only if `SurfaceView` does not meet your needs." Google's suggested split for apps that animate the video: TextureView only below Android 7 (API 24), because SurfaceView wasn't synchronised with view animations before then (contents lagging or turning black when animated).
 
-**2. Android TV UI resolution.** Many TVs run the app UI at 1080p on a 4K panel and upscale it. A TextureView is part of that UI layer, so 4K video drawn into it is **downscaled to 1080p**. A SurfaceView is a separate layer composed at panel resolution. Compare `Util.getCurrentDisplayModeSize(context)` (panel) with the window's display size (UI layer) to see it on a device.
+**2. Android TV UI resolution.** Many TVs run the app UI at 1080p on a 4K panel and upscale it. A TextureView is part of that UI layer, so 4K video drawn into it is **downscaled to 1080p**. A SurfaceView is a separate layer composed at panel resolution. Compare `Util.getCurrentDisplayModeSize(context)` (panel) with the window's display size (UI layer) to see it on a device. In numbers: a 4K stream is 3840 × 2160 ≈ 8.3 million pixels per frame. Drawn into a TextureView on such a TV, it's squeezed into the 1920 × 1080 UI layer (≈ 2.1 million pixels) and then stretched back up to the panel, so **three quarters of the detail the viewer is paying for is thrown away**, even though the player reports it's playing the 4K track.
 
 **3. Surface lifecycles differ.** A SurfaceView's surface follows **view visibility**; a TextureView's follows **window attachment**. In scrolling lists (feeds, rails with autoplay previews) a SurfaceView's surface may be destroyed and recreated as items scroll, slowing playback start. From **Android 14**, `PlayerView` calls `SurfaceView.setSurfaceLifecycle(SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT)`; do the same if you use SurfaceView directly. Before 14, translate recycled views off-screen instead of hiding them.
 
@@ -159,6 +159,17 @@ AndroidExternalSurface(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9)) 
 ```
 
 > [!WARNING]
+Here is the sequence you're handling, so the callbacks make sense:
+
+| Moment | What happens to the surface | What your code does |
+|---|---|---|
+| Screen first composes | `onSurface` fires with a new surface | `player.setVideoSurface(surface)`: the decoder starts drawing into it |
+| User rotates (with `configChanges` set) | Surface stays, size changes | `onChanged(w, h)`: usually nothing; the player keeps drawing |
+| User presses Home | Surface is **destroyed** (the app's windows go away) | `onDestroyed` → `player.clearVideoSurface(surface)`; the decoder stops drawing (and `onStop` stops the player) |
+| User comes back | `onSurface` fires again with a **new** surface object | `setVideoSurface(newSurface)` again; ExoPlayer moves the decoder to it (on API 23+ without recreating the codec, Ch. 2) |
+
+The bug pattern is always the same: code that sets the surface once, assuming it lives as long as the screen.
+
 > If a surface is destroyed while the player still writes to it, you get black video or a `MediaCodec` error on the next frame. If the player is never told about the new surface after returning from the background, you get audio with a black screen. Both are common bugs.
 
 ## Media3 UI: Views and Compose
@@ -250,7 +261,7 @@ player.addListener(object : Player.Listener {
 - **Scrubbing:** when the user starts dragging a custom seek bar call `setScrubbingModeEnabled(true)`, `seekTo` as they drag, and turn it **off** when the gesture ends or is cancelled (it suppresses playback and holds extra decoder resources). Tune `ScrubbingModeParameters.Builder.setFractionalSeekTolerance` from the bar's width in dp.
 
 ## Aspect Ratio, Resize Modes and Full Screen
-- **Aspect ratio** comes from `onVideoSizeChanged`: `width * pixelWidthHeightRatio / height` (some streams have non-square pixels). Until it's known, keep 16:9 and a black shutter or poster.
-- **Resize modes** (`AspectRatioFrameLayout.RESIZE_MODE_FIT`, `FILL`, `ZOOM`, `FIXED_WIDTH`, `FIXED_HEIGHT`; `ContentScale.Fit/Crop` in Compose) decide letterboxing vs cropping. "Cropping or black bars on phones" shows up in FOX One user complaints <span class="ev ev--r">Reported</span>, so this is user-visible.
+- **Aspect ratio** comes from `onVideoSizeChanged`: `width * pixelWidthHeightRatio / height` (some streams have non-square pixels). For example, some broadcast HD is encoded as 1440 × 1080 with pixels that are meant to be displayed 4/3 times wider than tall. 1440 ÷ 1080 alone gives 4:3, which would look squashed; with the pixel ratio it's 1440 × 4/3 ÷ 1080 = 1920 ÷ 1080 = **16:9**, which is correct. Until it's known, keep 16:9 and a black shutter or poster.
+- **Resize modes** (`AspectRatioFrameLayout.RESIZE_MODE_FIT`, `FILL`, `ZOOM`, `FIXED_WIDTH`, `FIXED_HEIGHT`; `ContentScale.Fit/Crop` in Compose) decide letterboxing vs cropping. A worked example: a 16:9 game on a modern 20:9 phone held sideways. With **FIT**, the whole picture shows and there are black bars on the left and right (the phone is wider than the video). With **ZOOM**, the video is scaled until it fills the width, so about 10% of the picture is cut off at the top and bottom, which can crop the score bug or the ball near the touchline. **FILL** stretches it to fit both ways, making players look wider: almost never what you want. Most sports apps default to FIT and offer pinch-to-zoom. "Cropping or black bars on phones" shows up in FOX One user complaints <span class="ev ev--r">Reported</span>, so this is user-visible.
 - **Full screen** in the course: switch `requestedOrientation`, hide system bars with `WindowInsetsControllerCompat`, and declare `android:configChanges="orientation|screenSize"` so the Activity (and the surface) isn't recreated.
 - **Picture-in-picture** shrinks the whole Activity window; give it a `sourceRectHint` of the video bounds so the animation is smooth (Ch. 12).

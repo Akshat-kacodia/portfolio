@@ -4,7 +4,7 @@ tagline: "Who builds Fox's player, how a live stream reaches a phone or Fire TV,
 order: 1
 stage: 1
 track: Fox
-minutes: 19
+minutes: 26
 topics:
   - "One Player, Many Apps"
   - "The End-to-End Video Path"
@@ -142,6 +142,36 @@ arrow cfg dev "flags" p from=r to=b ts=-70
 
 Everything left of the green box is shared infrastructure owned by other teams. The Android job is the player and the telemetry it sends back, but you'll debug problems that start upstream (a bad manifest, a CDN error, an ad that won't stitch), so you need to understand the whole chain. That's what Level 1 is for.
 
+### The pipeline words, one line each
+If any stage above felt like a name without a meaning, here is what each one actually does to the video:
+
+| Stage | What goes in | What comes out | Why it exists |
+|---|---|---|---|
+| **Contribution** (venue → Tempe) | Raw camera feeds | Uncompressed or lightly compressed video over Fox's network | Gets the picture to the control room with no quality loss |
+| **SMPTE ST 2110** | Video, audio and data | Separate IP streams for each | Lets a broadcast plant move video over ordinary IP networking gear instead of special video cables |
+| **Encoding** (MediaLive) | One high-quality feed | The same picture compressed at several sizes (the *ladder*) | Raw video is hundreds of times too big for home internet (Ch. 2) |
+| **Packaging** (MediaPackage) | Encoded video | Small files called **segments** (a few seconds each) plus **manifests** that list them | A player can only download files over HTTP, so a continuous feed is cut into files (Ch. 3) |
+| **Encryption** | Segments | Encrypted segments | Only players with a DRM license can decode them (Ch. 10) |
+| **Origin** | Segments + manifests | Serves them to CDNs | The single "source of truth" the CDNs copy from |
+| **SSAI** (MediaTailor) | The manifest | A personalised manifest per viewer with ad segments spliced in | Ads look like part of the stream, so ad blockers and player bugs can't skip them (Ch. 9) |
+| **CDN** | Requests from millions of players | Cached copies served from a server near the viewer | One origin can't answer 15 million players; thousands of edge servers can |
+| **Player** (you) | Manifest + segments + license | Pictures and sound on screen, plus telemetry | Everything above is wasted if this part stalls |
+
+### What happens in the first second after you press play
+The step-through above is the *factory* view. Here is the same journey from the phone's point of view, which is the view you'll debug from. This is the general flow for any DRM-protected HLS or DASH stream on ExoPlayer; Fox-specific service names aren't public.
+
+1. **The app asks its backend what to play.** It sends the content id and the user's sign-in token and gets back a **playback URL** (the manifest address, often with a short-lived token in it), DRM details (license server URL) and ad/analytics settings. If the user isn't entitled, it stops here with an error screen, not a player error.
+2. **The app builds a `MediaItem`** from that response and hands it to the player with `setMediaItem()` and `prepare()` (Ch. 4–5). The player moves to `STATE_BUFFERING`.
+3. **The player downloads the manifest.** For HLS this is first the *multivariant playlist*, which lists every rendition (360p, 720p, 1080p…), then the *media playlist* for one of them, which lists the actual segment files (Ch. 3).
+4. **It picks a starting quality.** With no history of your bandwidth, ABR (adaptive bitrate) starts with a guess, usually a middle rendition, so the first picture appears fast (Ch. 3, Ch. 7).
+5. **It downloads the first segments** from the CDN over plain HTTP.
+6. **It gets a DRM license.** The segments are encrypted, so the player sends a license request to the license server; the reply contains the decryption keys, which go straight into the device's secure hardware (Ch. 10).
+7. **It configures the hardware decoder** (`MediaCodec`) for that codec and resolution (Ch. 2) and attaches it to the screen's `Surface` (Ch. 6).
+8. **The first frame is drawn.** The player reaches `STATE_READY`, `isPlaying` becomes true, and the app hides the spinner. The time from tap to here is the **video start-up time** in the scorecard below.
+9. **From now on it loops:** download the next segment, measure how fast it arrived, adjust quality, and (for live) re-download the media playlist every few seconds to learn about new segments. Meanwhile it sends **beacons** (small "I'm playing, here's my state" messages) to analytics.
+
+Every bug you'll meet sits at one of these numbered steps. A good first question for any playback problem is "which step did it fail at?"
+
 ## Fox's Streaming Scorecard
 These are the numbers Fox itself puts on slides. They tell you what "good" means on your team.
 
@@ -154,6 +184,17 @@ These are the numbers Fox itself puts on slides. They tell you what "good" means
 | Share of viewing in 4K | 14% | 20% | **28%** |
 
 Source: Fox, "Super Bowl LIX Streaming Insights", NAB 2025 <span class="ev ev--c">Confirmed</span>.
+
+### Reading the numbers
+Each metric is a measurement of something the player does, so it helps to know exactly what's being counted:
+
+- **Peak concurrent streams**: the most players that were playing *at the same moment*. Each one is a separate connection pulling its own segments, so this number is what the CDNs and APIs must survive.
+- **CDN capacity**: the total bandwidth the CDNs could deliver. A quick sanity check: 135 Tbps ÷ 15.5M streams ≈ **8.7 Mbps per stream**, which is roughly a high-quality 1080p-to-4K stream. So the capacity was sized so that everyone could get top quality at once, with headroom.
+- **Rebuffering rate**: how much of the viewing time was spent stalled with a spinner. It is usually computed as *stalled time ÷ (stalled time + playing time)*. At 0.5%, a viewer who watched a four-hour broadcast spent about 72 seconds stalled in total, averaged across everyone (most saw none, some saw a lot).
+- **Video start-up time**: from the moment the user asks to play to the first frame on screen (step 1 to step 8 above). Under about 2 seconds feels instant; over 5 seconds, a noticeable share of viewers give up.
+- **Share of viewing in 4K**: of all the minutes watched, how many were at the 4K rendition. It depends on devices that can decode 4K HEVC, a TV big enough to need it, and bandwidth to sustain it, so it rises slowly year by year.
+
+Notice that the player directly controls the last three: start-up is mostly the player's request chain, rebuffering is ABR and buffering decisions, and 4K share is track selection plus device capability checks.
 
 Each row maps to a later chapter: **start-up time** (Ch. 16 performance and preloading), **rebuffering** (Ch. 7 buffering, Ch. 3 ABR), **4K share** (Ch. 2 codecs, Ch. 13 TV capabilities), **concurrency** (Ch. 15 retries and the "thundering herd"), **latency** (Ch. 8 live).
 
@@ -185,6 +226,9 @@ The current workflow took **nearly four years** to build.
 - **Tubi:** its own Media3 player with a client-side ads SDK, a `PlayerHandler` core and feature "wrappers" <span class="ev ev--c">Confirmed</span>. For the Super Bowl, the Fox player framework shipped *inside* the Tubi app (by 29 Aug 2024, five months before the game).
 
 So expect shared concepts (QoE events, ad beacons, config) implemented over different engines. When this academy says "the player", on Android it means ExoPlayer.
+
+> [!BASICS]
+> **Engine versus framework.** Think of a car: the *engine* turns fuel into motion, the *dashboard and controls* are what the driver uses. ExoPlayer is the engine: it downloads, decrypts, decodes and renders. The Fox player framework is the dashboard built around that engine: Fox's controls, ad handling, analytics, configuration and error rules. Because the framework talks to the engine through a small set of calls ("play this", "tell me when you stall"), the same framework ideas can sit on ExoPlayer on Android and on Bitmovin on the web. When you read Fox code, it helps to ask of every class: is this engine code (Media3) or framework code (Fox)?
 
 ## What the Playback Intern Does
 Your posting (R50029200, Bengaluru, "Playback Engineering Intern") is the most playback-specific Android role Fox advertises <span class="ev ev--c">Confirmed</span>:

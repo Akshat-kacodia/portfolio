@@ -4,7 +4,7 @@ tagline: "Widevine levels, licenses, PSSH, the trusted execution environment, se
 order: 10
 stage: 3
 track: Course + beyond
-minutes: 30
+minutes: 36
 topics:
   - "What DRM Protects (and What It Doesn't)"
   - "Schemes and Security Levels"
@@ -111,7 +111,33 @@ A **license** is a small encrypted blob with two parts:
 
 License servers are run by **DRM providers** (the course names Irdeto and BuyDRM; Google, Microsoft and AWS-integrated vendors run others). The player sends a license request and gets a response, but **can't read either**: they're encrypted and signed for the device's DRM module.
 
+**An example policy, in plain words.** A rights holder's rules for a premium live event might read like this (illustrative, not Fox's):
+
+- License valid for the length of the session; it must be **renewed every few minutes** while playing, so a cancelled subscription or a stream-limit breach can cut playback off mid-game.
+- **SD** tracks: any security level. **HD**: Widevine **L1** only. **4K/HDR**: L1 plus **HDCP 2.2** on the HDMI link.
+- **No offline persistence** for live.
+
+The license server encodes these rules into the license; the device's DRM module enforces them. That's why an L3 phone may silently receive only SD keys: the HD tracks are encrypted with keys it was never given, so ExoPlayer can't select them.
+
 Content is encrypted with **CENC** (Common Encryption, ISO 23001-7): AES-128 in `cenc` (CTR) or `cbcs` (CBC with pattern) mode. `cbcs` lets one encrypted CMAF file serve Widevine, PlayReady *and* FairPlay. Widevine `cbcs` needs Android 7.1 (API 25)+.
+
+**What actually gets encrypted.** Not the whole file. Each video frame is split into **subsamples**: the small headers that tell the decoder what kind of frame it is stay **clear**, and only the bulk picture data is encrypted. That lets the extractor and player read timestamps, frame types and sizes without a key, while the actual image stays locked. `cenc` encrypts every byte of the protected range; `cbcs` uses a **pattern**, typically encrypting 1 block of every 10 (1:9), which is cheaper to decrypt and still makes the picture useless without the key. This is the information ExoPlayer passes in `MediaCodec.CryptoInfo` for every encrypted sample (Ch. 2): which byte ranges are clear, which are encrypted, the key ID, the IV and the mode.
+
+**What the manifest carries.** A DASH `ContentProtection` block for Widevine looks like this:
+
+```xml
+<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc"
+                   cenc:default_KID="9eb4050d-e44b-4802-932e-27d75083e266"/>
+<ContentProtection schemeIdUri="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed">
+  <cenc:pssh>AAAAW3Bzc2gAAAAA7e+LqXnWSs6jyCfc1R0h7QAAADsIARIQnrQFDeRLSAKTLifXUIPiZh…</cenc:pssh>
+</ContentProtection>
+```
+
+- The first element says "this is Common Encryption, and the default key is `9eb4…e266`". It's a **key ID**, a public label, not the key.
+- The second element's long UUID (`edef8ba9…`) is **Widevine's system ID**; PlayReady has its own (`9a04f079…`). ExoPlayer looks for the one matching the `DrmConfiguration` you gave it.
+- The `pssh` is base64. Decoded, it's a small box saying "Widevine, here are the key IDs (and maybe a content ID/provider)". The DRM module wraps it into the license request so the server knows which keys to send.
+
+**What it costs at start-up.** The license is one extra network round trip before the first protected frame can be decrypted, typically 100–500 ms, which counts against start-up time. Players reduce it by starting the license request as soon as the manifest (or `#EXT-X-SESSION-KEY` in HLS) reveals the key IDs, in parallel with the first segment download, and some services use a short **clear lead** (the first few seconds unencrypted) together with `DrmConfiguration.Builder.setPlayClearContentWithoutKey(true)` so playback can begin before the license arrives.
 
 ## The DRM Workflow, Step by Step
 The course's walkthrough uses three made-up companies: **PopcornMedia** (owns *Tears of Steel*), **SafeDRM** (a Widevine license provider) and **OnePhone** (a device maker).
@@ -257,4 +283,6 @@ DRM error codes you'll meet (`PlaybackException`):
 | 4001 | `ERROR_CODE_DECODER_INIT_FAILED` | No secure decoder available (instance limit, leak, slow release) |
 
 > [!TIP]
+**Worked example: a 6004 on resume.** A tester reports that FOX One plays fine at first, but after the app has been in the background for an hour, pressing play shows "Something went wrong". `EventLogger` in Logcat shows an `ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED` (6004) whose cause is an HTTP **403** from the license proxy. The clear stream works, the device is L1, and the decoder is free, so the chain stops at step two of the checklist below: the request reaches the server and is refused. The proxy refuses because the **entitlement token** in the `Authorization` header was created when playback first started and has since expired. The fix belongs in the app or SDK: fetch a fresh token before re-preparing the player (or build license request headers through a custom `MediaDrmCallback` that always reads the current token), rather than reusing the `MediaItem` built an hour earlier.
+
 > When a protected stream fails, check in this order: clear version of the same stream plays? → license request reaches the server (look at the HTTP status in `EventLogger` / a proxy) → the device's security level → secure decoder availability (`dumpsys media.resource_manager`) → surface type.

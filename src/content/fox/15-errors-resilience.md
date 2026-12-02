@@ -4,7 +4,7 @@ tagline: "Every PlaybackException family, how ExoPlayer retries on its own, serv
 order: 15
 stage: 5
 track: Beyond the course
-minutes: 25
+minutes: 28
 topics:
   - "How Playback Fails"
   - "Inside a PlaybackException"
@@ -268,6 +268,8 @@ The default policy answers three questions for every failed load:
 | **How many times before failing?** | `DEFAULT_MIN_LOADABLE_RETRY_COUNT = 3`; `DEFAULT_MIN_LOADABLE_RETRY_COUNT_PROGRESSIVE_LIVE = 6`. This is a **minimum**: after that many retries a retriable error *may* be treated as fatal. Pass your own count to `DefaultLoadErrorHandlingPolicy(minimumLoadableRetryCount)` |
 | **Exclude instead of retrying?** | Only for `InvalidResponseCodeException` with HTTP **403, 404, 410, 416, 500 or 503**: exclude the **location** (another CDN) for **5 minutes** (`DEFAULT_LOCATION_EXCLUSION_MS`), or, if no other location exists, the **track** (variant) for **60 s** (`DEFAULT_TRACK_EXCLUSION_MS`). When content steering is active the order flips: track first, then location |
 
+**When a retried error becomes fatal.** A failed segment load doesn't immediately fail playback. The loader keeps retrying in the background while the player plays from its buffer. Only when **both** are true does it become `onPlayerError`: the minimum retry count has been used up, **and** the player has run out of buffered media and genuinely needs that segment to continue. With a deep VOD buffer, a 20-second network blip may never surface as an error at all; on live, where the buffer is only a few seconds deep, the same blip usually does.
+
 Two consequences for Fox-scale traffic:
 
 - The default backoff has **no jitter**, so a million devices that fail together retry together. Override `getRetryDelayMsFor` (as in the example above) when the server side asks for it.
@@ -298,6 +300,17 @@ Each CDN usually needs its **own token** on the URL (Fox built a per-CDN tokenis
 When a CDN edge or API hiccups during a live game, **millions of devices fail at the same second**. If they all retry after exactly 1 s, 2 s, 4 s, each retry wave is a synchronised spike that can knock the recovering service down again. **Jitter** spreads them out.
 
 <div class="fx-box" data-fx="retry"><p class="fx-title">Backoff + jitter explorer</p></div>
+
+**Tubi's published policy, worked out.** 3 retries, 1,500 ms base, exponent 2, 7,500 ms cap, 50% jitter means each delay is `min(1500 × 2^(attempt−1), 7500)` and then multiplied by a random factor between 0.5 and 1.5:
+
+| Retry | Delay before jitter | With ±50% jitter, lands somewhere in |
+|---|---|---|
+| 1 | 1.5 s | 0.75 – 2.25 s |
+| 2 | 3.0 s | 1.5 – 4.5 s |
+| 3 | 6.0 s | 3.0 – 9.0 s |
+| (4, if allowed) | 7.5 s (capped) | 3.75 – 11.25 s |
+
+Now picture one million devices whose request failed at the same instant. **Without jitter**, all one million retry at exactly 1.5 s, again at 4.5 s and again at 10.5 s: three spikes of a million requests in the same second, each hitting a service that is still recovering. **With jitter**, the first wave is spread over a 1.5-second span, the second over 3 seconds, the third over 6 seconds, so the peak request rate falls with every wave, giving the backend room to recover. The total number of retries is the same; only their timing changes.
 
 > [!FOX]
 > Tubi describes Super Bowl traffic going from baseline to millions of concurrent viewers **in under five minutes before kickoff**; capacity was pre-provisioned because autoscaling is too slow <span class="ev ev--c">Confirmed</span>. Synchronised app launches, retries without jitter and aggressive polling from millions of devices can take down healthy backends, which is why Fox and Tubi push retry policy and kill switches into remote config <span class="ev ev--i">Inferred</span>.
@@ -424,6 +437,18 @@ From Fox's own Super Bowl slides <span class="ev ev--c">Confirmed</span>:
 - **Mandatory sign-in** for the big event (Tubi), with account services ready for the surge.
 
 Fox's tech stack lists **LaunchDarkly** <span class="ev ev--c">Confirmed</span>, the likely feature-flag system <span class="ev ev--i">Inferred</span>. In the player SDK, put risky behaviour (new ABR parameters, low-latency mode, a new decoder path) **behind flags**, ship dark, enable gradually, and watch QoE dashboards (Ch. 14). Media3 has its own experimental flags too, and `Flags.getLogString` helps correlate them with analytics.
+
+**What should happen in that test, second by second** (live HLS, 2 s segments, about 6 s behind live):
+
+| Time | Network | Player |
+|---|---|---|
+| 0 s | Airplane mode on | Still playing from its ~6 s buffer; the next segment and playlist loads fail and are retried (`onLoadError`, non-fatal) |
+| ~6 s | Off | Buffer empty: `STATE_BUFFERING`, `isPlaying` false. This counts as **one rebuffer** |
+| ~8–12 s | Off | Retries are used up and the player needs data, so `onPlayerError` with **2001** (`IO_NETWORK_CONNECTION_FAILED`); state `IDLE`. Your handler schedules `prepare()` with backoff and keeps the spinner up rather than an error dialog |
+| 20 s | On | The next scheduled `prepare()` succeeds in reloading the playlist |
+| ~21 s | On | If the live window is long enough, playback resumes where it stopped (now ~26 s behind live) and speed control slowly catches up, or the user taps "Go live". If the window is shorter than the gap, you get **1002** (`BEHIND_LIVE_WINDOW`) and the handler jumps to the live edge |
+
+The analytics for this session should show one rebuffer of about 15 s and **no** playback failure, because the viewer never saw an error dialog: exactly Tubi's "error rate vs failure rate" distinction above.
 
 > [!TRY]
 > Build the "Done when" check from the Fox track: play a live HLS test stream, turn on airplane mode for 20 s, turn it off. Your app should recover by itself (IO retry → `prepare()`), rejoin the live edge if it fell behind (1002), and log one rebuffer, not a crash.

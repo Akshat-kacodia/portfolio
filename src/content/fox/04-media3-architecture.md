@@ -4,7 +4,7 @@ tagline: "The modules, the components inside ExoPlayer, its threads, and the 18 
 order: 4
 stage: 2
 track: Course + beyond
-minutes: 23
+minutes: 28
 topics:
   - "The Media3 Module Map"
   - "Player vs ExoPlayer"
@@ -110,6 +110,8 @@ player.release()              // always, or you leak decoders
 ```
 
 > [!DOCS]
+**Why the split matters in practice.** Imagine a play/pause button written against `Player`. On the phone screen it controls an `ExoPlayer`. In the notification it controls a `MediaController` connected to that same player through a session. When the user casts to a TV, the app swaps in a `CastPlayer`. The button's code never changes, because all three are `Player`s. The same goes for analytics or ad rules written against `Player`: they work everywhere. So a useful habit is to type variables as `Player` unless you genuinely need an ExoPlayer-only method.
+
 > Google's "Build a media playback app" guide is the official start-to-finish walkthrough: create the player, attach UI, add a `MediaSession`, release correctly. Read it once end to end; this academy expands every step.
 
 ## Every Player Implementation
@@ -143,6 +145,8 @@ class NoSeekDuringAds(player: Player) : ForwardingSimpleBasePlayer(player) {
 ```
 
 `SimpleBasePlayer` enforces consistent state combinations and notifies listeners for you; call `invalidateState()` when your underlying state changes.
+
+How the `NoSeekDuringAds` wrapper works: whenever anything (the UI, a session, a notification) asks the player what it can do, `getState()` runs. The wrapper first gets the real player's state (`super.getState()`). If no ad is playing, it returns that unchanged. If an ad is playing, it copies the state and removes the three seek commands from the list of available commands. UI that checks `isCommandAvailable` before showing a seek bar now hides it, and a seek request from, say, a TV remote is ignored rather than skipping the ad. `ForwardingSimpleBasePlayer` re-reads the state whenever the wrapped player reports a change (such as an ad starting or ending), so the commands come back automatically when the ad finishes. You then hand the *wrapper*, not the raw ExoPlayer, to your UI and `MediaSession`.
 
 ## MediaItem Anatomy
 Everything ExoPlayer plays starts as a `MediaItem`, which `DefaultMediaSourceFactory` turns into a `MediaSource`:
@@ -233,6 +237,24 @@ val player = ExoPlayer.Builder(context)
     .build()
 ```
 
+What each line in that builder changes, in plain words:
+
+- `setDataSourceFactory(httpFactory)`: *how* bytes are fetched. Your factory can add auth headers or use OkHttp.
+- `DefaultTrackSelector(context)`: *which* quality and language to choose. Passing `context` lets it read the screen size and system caption/language settings.
+- `setBufferDurationsMs(30_000, 30_000, 2_500, 5_000)`: the four buffer numbers, in order: keep **at least 30 s** buffered when possible, **at most 30 s**, start playing once **2.5 s** is buffered, and after a stall wait for **5 s** before resuming (so it doesn't immediately stall again). Ch. 7 explains how to choose them.
+- `setEnableDecoderFallback(true)`: if the preferred hardware decoder fails to start, try the next decoder on the device instead of failing playback.
+
+### One tick of the playback loop
+The components never run by themselves; the playback thread drives them in a loop that repeats roughly every 10 ms while playing. Each pass does, in simplified form:
+
+1. **Ask the `LoadControl`:** "with this much buffered, should I keep downloading?" If yes, the `MediaSource` starts or continues loading the next segment on a loader thread.
+2. **At segment boundaries, ask the `TrackSelector`:** "which rendition should the next segment come from?" It consults the `BandwidthMeter`'s current estimate (Ch. 3).
+3. **Let each renderer do some work:** read samples from its queue, push them into its decoder, and release decoded frames whose presentation time has arrived.
+4. **Update the clock and position:** the audio renderer usually acts as the master clock; video frames are shown or dropped to stay in sync with it.
+5. **Check state:** if a renderer has run out of data, move to `STATE_BUFFERING`; once enough is buffered again, move to `STATE_READY`. Any state change is posted to the application thread, where your listeners run.
+
+Almost every playback behaviour you'll tune is one of these five questions answered differently.
+
 ## Threading Rules
 ExoPlayer uses two threads, and getting this wrong causes crashes and ANRs.
 
@@ -240,6 +262,8 @@ ExoPlayer uses two threads, and getting this wrong causes crashes and ANRs.
 - **Playback thread:** an internal background thread where loading coordination, renderers and MediaCodec interaction happen. Network I/O runs on separate loader threads.
 
 Google's rules, precisely: an ExoPlayer must be accessed from **one application thread**, which must be the **main thread if you use Media3's UI components or the IMA extension**. Pass a `Looper` to `ExoPlayer.Builder.setLooper()` to choose another thread; otherwise it's the thread that built the player (or main, if that thread has no Looper). `player.applicationLooper` tells you which. Break the rule and you get `IllegalStateException: Player is accessed on the wrong thread`, with a stack trace pointing at the offending call.
+
+**Why calls return instantly: state masking.** When you call `player.seekTo(60_000)` on the main thread, the player doesn't wait for the playback thread to finish seeking. It sends a message to the playback thread and immediately updates its own copy of the state, so `player.currentPosition` already returns 60,000 on the very next line. This is called **masking**: the application thread sees the *intended* state until the playback thread reports the real one. It's why the player API feels synchronous and never blocks your UI, and it's also why you shouldn't treat a getter value right after a command as "the engine has done it". Wait for the matching callback (`onPositionDiscontinuity` for seeks, `onPlaybackStateChanged` for readiness) when it matters.
 
 So: calling `player.play()` on main is cheap and correct; doing heavy work *inside* a listener callback blocks main and can cause an ANR. If you must use a background looper, build the player with `setLooper(looper)` and call it only from that looper.
 

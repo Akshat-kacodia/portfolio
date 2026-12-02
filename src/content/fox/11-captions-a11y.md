@@ -4,7 +4,7 @@ tagline: "CEA-608/708, WebVTT and TTML, user caption styles, audio description, 
 order: 11
 stage: 3
 track: Beyond the course
-minutes: 19
+minutes: 22
 topics:
   - "Why Captions Are Non-Negotiable"
   - "The FCC Rules in Detail"
@@ -117,6 +117,28 @@ IP captions must be **at least as good as the TV captions**. The FCC's TV captio
 | **TTML / IMSC** | XML; DASH (`stpp` in fMP4) | Rich styling; broadcast-friendly |
 | **SRT** | Side-loaded file | Simple; Tubi hit SRT edge cases (Ch. 9) |
 
+**What a caption file actually looks like.** Here is a small WebVTT segment from an HLS subtitle playlist, the format you'll read most often:
+
+```text
+WEBVTT
+X-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000
+
+00:00:01.200 --> 00:00:03.900 line:85% align:center
+<v Announcer>Third and long at the 40.
+
+00:00:04.100 --> 00:00:06.000
+[crowd cheering]
+```
+
+- `WEBVTT` is the required header.
+- `X-TIMESTAMP-MAP` connects the caption clock to the video clock (explained just below).
+- Each **cue** is a time range, optional settings and the text. `line:85%` places it 85% of the way down the picture; `align:center` centres it.
+- `<v Announcer>` marks the speaker; `[crowd cheering]` is a sound description, which is what makes these *captions* rather than plain subtitles.
+
+**How the clocks line up.** Video in MPEG-TS carries timestamps on a 90,000-ticks-per-second clock that usually doesn't start at zero. `MPEGTS:900000` means "a caption at LOCAL 00:00:00.000 belongs at video timestamp 900,000", i.e. 900,000 ÷ 90,000 = **10 seconds** into the video clock. So the "Third and long" cue at 1.2 s local appears at **11.2 s** of video time. If the packager writes the wrong value, every caption is shifted by the same amount, which is exactly the "captions are 10 seconds late" bug.
+
+**How 608 captions ride inside the video.** CEA-608 data is carried as a few bytes attached to each video frame (in the H.264/HEVC SEI messages): about two characters per frame. At 30 frames per second that's roughly 60 characters per second, which is plenty for speech. Because the text travels *with* the frames, it can't drift out of sync, but it also means captions exist only if the video track you're playing still carries them; some ad creatives and transcodes strip them.
+
 ExoPlayer supports all of these. Side-load a file with `MediaItem.SubtitleConfiguration`:
 
 ```kotlin
@@ -153,7 +175,7 @@ player.setMediaItem(MediaItem.Builder().setUri(videoUri).setSubtitleConfiguratio
 | **Roll-up** | Lines appear at the bottom and scroll up (2–4 rows) | Live news and **sports** |
 | **Paint-on** | Characters appear one by one in place | Rare; some live captioning |
 
-Live Fox sports is usually **roll-up 608**, so a decoder bug that only shows up in roll-up mode will only show up during live events.
+To picture roll-up with two rows: the captioner types "TOUCHDOWN FOX" and it appears on the bottom row. When the next line "WHAT A CATCH" arrives, the first line moves up a row and the new one takes the bottom. When a third line arrives, the top line disappears. The decoder has to track rows, carriage returns and erase commands exactly; a single missed control code leaves stale text on screen or wipes a line too early. Live Fox sports is usually **roll-up 608**, so a decoder bug that only shows up in roll-up mode will only show up during live events.
 
 **Where parsing happens (Media3 1.4+).** Since Media3 1.4, subtitles are parsed **during extraction** (on the loading thread) instead of in the `TextRenderer`, so cues are ready earlier and a slow parser can't stall rendering. You'll still find the old path in older code:
 
@@ -177,7 +199,7 @@ val renderers = object : DefaultRenderersFactory(context) {
 > **Bitmap** formats (DVB, PGS, VobSub) can't be restyled by the user: colour and font controls do nothing. If content arrives with bitmap subtitles only, that's a compliance gap to raise with the content team, not something the player can fix.
 
 ## Rendering Cues
-The player parses captions into **`Cue`** objects (text, position, line, size, styled spans) and delivers them through `Player.Listener.onCues(cueGroup)`. The course renders them with Media3's `SubtitleView` inside Compose:
+The "[crowd cheering]" cue above would arrive as a `Cue` with `text = "[crowd cheering]"`, a `line` near the bottom expressed as a fraction of the picture height (`LINE_TYPE_FRACTION`), a `position` of 0.5 (centred horizontally) and a `textAlignment` of centre. Positions are fractions, not pixels, so the same cue lands in the right place on a phone and on a TV. `SubtitleView` turns these fractions into pixels for the view's size, then applies the user's style on top. The player parses captions into **`Cue`** objects (text, position, line, size, styled spans) and delivers them through `Player.Listener.onCues(cueGroup)`. The course renders them with Media3's `SubtitleView` inside Compose:
 
 ```kotlin
 override fun onCues(cueGroup: CueGroup) {

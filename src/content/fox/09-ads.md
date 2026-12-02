@@ -4,7 +4,7 @@ tagline: "How ads reach the player, from the course's IMA client-side ads to the
 order: 9
 stage: 3
 track: Course + beyond
-minutes: 31
+minutes: 36
 topics:
   - "Three Ways to Insert an Ad"
   - "Ad Tags: VMAP and VAST"
@@ -241,6 +241,18 @@ private fun processAdEvents(event: AdEvent) {
 
 Other useful player-side signals: `player.isPlayingAd`, `currentAdGroupIndex`, `currentAdIndexInAdGroup`, and `onPositionDiscontinuity` with `DISCONTINUITY_REASON_AUTO_TRANSITION` at ad/content boundaries.
 
+### A mid-roll, moment by moment
+Here is what happens around a client-side mid-roll scheduled at 15:00 of an episode, so the signals above have a place to live:
+
+1. **Before playback:** the `ImaAdsLoader` requests the ad tag. The VMAP response says there are breaks at the start, at 15:00 and at the end. `AdsMediaSource` turns these into **ad groups** on the timeline, so the seek bar can show markers before any ad has loaded.
+2. **About 14:50:** the SDK requests the VAST for the 15:00 break, so the ad's media is ready in time. The player starts buffering the ad's first segments alongside the content.
+3. **15:00:00:** the player switches to the ad inside the *same* player. You get `onPositionDiscontinuity(…, DISCONTINUITY_REASON_AUTO_TRANSITION)`, `isPlayingAd` becomes true, and `currentPosition` now counts from 0 inside the ad, while `contentPosition` stays at 15:00. IMA fires the **impression** and **start** beacons.
+4. **During the ad:** `AD_PROGRESS` events drive "Ad 1 of 2 · 0:12"; the quartile beacons fire at 25%, 50% and 75% of its duration.
+5. **End of the ad:** **complete** fires, the next ad in the pod plays (another discontinuity), and after the last one the player returns to content at exactly 15:00 with another discontinuity; `isPlayingAd` becomes false.
+6. **The marker turns grey:** the ad group is now marked played, so seeking back over it later doesn't replay it.
+
+**Snapback in one example:** the viewer is at 10:00 and drags the seek bar to 25:00, past the unplayed 15:00 break. By default ExoPlayer plays the **last unplayed ad group before the target** first, then continues at 25:00. The viewer can skip the content, but not the ad.
+
 > [!DOCS]
 > Google: call `ImaSdkFactory.initialize()` as early as possible in the app lifecycle to cut ad load time, with the same settings you later give `ImaAdsLoader`. Use the same `setAdsId` on several playlist items to share ad playback state, so ads play only once.
 
@@ -322,6 +334,28 @@ arrow mt cdn "5 personalised manifest" a
 </ol>
 </div>
 
+### What the player actually receives
+It helps to see the manifests. Here is an illustrative live HLS media playlist from the origin with a 30-second break signalled, and the same window after an SSAI server has stitched two 15-second ads into it:
+
+```text
+# From the origin (what MediaTailor reads)        # After stitching (what the player gets)
+#EXTINF:2.0,                                       #EXTINF:2.0,
+game/seg1000.ts                                    game/seg1000.ts
+#EXT-X-CUE-OUT:30                                  #EXT-X-DISCONTINUITY
+#EXTINF:2.0,                                       #EXTINF:2.0,
+game/seg1001.ts   (slate / local ad)               ads/brandA/seg0.ts
+#EXTINF:2.0,                                       … (7 more 2 s ad-A segments, 15 s total)
+game/seg1002.ts                                    #EXT-X-DISCONTINUITY
+…                                                  #EXTINF:2.0,
+#EXT-X-CUE-IN                                      ads/brandB/seg0.ts
+#EXTINF:2.0,                                       … (ad-B segments, 15 s total)
+game/seg1016.ts                                    #EXT-X-DISCONTINUITY
+                                                   #EXTINF:2.0,
+                                                   game/seg1016.ts
+```
+
+On the left, the break is a stretch of the broadcast (a slate or the network's own ad) between the cue markers. On the right, those segments are replaced by ad segments chosen for this viewer, with a **discontinuity** at each join because the ad was encoded separately and its timestamps start from zero. To the player it's one continuous playlist: there is no "ad" object at all unless something (markers, the tracking URL, a vendor SDK) tells it which seconds were ads. That is the whole reason the next list exists.
+
 What SSAI means for **your player code**:
 
 - **Know where ads are** from markers: `onMetadata` (ID3, EMSG), `Timeline` periods (multi-period DASH), DATERANGE tags, or the vendor SDK's API. ExoPlayer's HLS doesn't parse SCTE-35 itself.
@@ -361,7 +395,7 @@ The player plays `manifestUrl`. MediaTailor fetches the origin manifest, calls t
 
 **3. With client-side reporting, poll the tracking URL**: every **target duration** (HLS) or **minimum update period** (DASH) for live; once, after the first media manifest, for VOD. The JSON lists `avails` (ad breaks) → `ads` → `trackingEvents`, each with `eventType` (`impression`, `start`, `firstQuartile`, `midpoint`, `thirdQuartile`, `complete`), `beaconUrls` and `startTimeInSeconds` on the stream timeline, plus `adVerifications` (OM verification scripts) and `companionAds`. Use `NextToken` paging to fetch only new beacons (tokens expire after 24 h; HTTP 400 means start fresh). With **ad ID decoration** enabled, each ad also gets a DATERANGE (HLS) or EventStream (DASH) marker the player can use as a cue instead of blind polling.
 
-**4. Fire beacons from real playback**: impression when the ad starts rendering, quartiles when the playhead crosses each `startTimeInSeconds`. Client-side tracking is also what enables ad countdowns, click-through, skippable ads, VAST privacy icons and blocking scrubbing during ads.
+**4. Fire beacons from real playback**: impression when the ad starts rendering, quartiles when the playhead crosses each `startTimeInSeconds`. For example, if the tracking response says a 15-second ad starts at 1,200.0 s on the stream timeline, the beacons are due when playback reaches **1,200.0** (impression and start), **1,203.75** (first quartile), **1,207.5** (midpoint), **1,211.25** (third quartile) and **1,215.0** (complete). "Playback reaches" is the key phrase: compare the *playhead*, not the wall clock, so a viewer who pauses at 1,205 doesn't send the midpoint beacon until they resume and actually watch it. Fire each one once (remember which you've sent), and don't send quartiles for parts of an ad the viewer seeked past. Client-side tracking is also what enables ad countdowns, click-through, skippable ads, VAST privacy icons and blocking scrubbing during ads.
 
 **Server-guided mode.** MediaTailor can also do **SGAI**: set the playback configuration's insertion mode to `PLAYER_SELECT`, then request a guided session with `?aws.insertionMode=GUIDED` (or `"insertionMode": "GUIDED"` in the session POST). Ads are referenced as separate playlists (HLS interstitials with asset lists) and the content manifest stays cacheable. There's no `trackingUrl`; with client reporting, beacons arrive in a `TRACKING` section of each asset-list response. Media3 handles asset lists and live interstitials from 1.8 (see below).
 
@@ -387,7 +421,7 @@ player.setMediaItem(MediaItem.fromUri(ssaiUri))
 // …later: adsLoader.release()
 ```
 
-With this, `player.isPlayingAd`, ad-to-content transitions and "skip already-played ads" work like CSAI. Limitation: one IMA DAI stream per playlist.
+With this, `player.isPlayingAd`, ad-to-content transitions and "skip already-played ads" work like CSAI. The object doing the work is an **`AdPlaybackState`**: a small table attached to the timeline that says, for each ad group, where it sits in the content (its time), how many ads it has, how long each is, and whether each has been played, skipped or failed. Everything ad-aware in Media3 (markers on the seek bar, `isPlayingAd`, snapback, `contentPosition`) reads that table. For SSAI, your integration's job is to keep the table in step with what the stream actually contains. Limitation: one IMA DAI stream per playlist.
 
 **2. Any other SSAI vendor (MediaTailor, Yospace…)**: Google recommends checking for the vendor's ExoPlayer integration first; otherwise build a custom `MediaSource` for `ssai://` URIs that delegates to the general-purpose **`ServerSideAdInsertionMediaSource`**, which wraps the content source and lets you set and update an **`AdPlaybackState`** describing ad groups. Listen to `Player.Listener.onMetadata` for timed markers. That turns stitched ads into first-class ExoPlayer ads (timeline ad groups, `isPlayingAd`).
 

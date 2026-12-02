@@ -4,7 +4,7 @@ tagline: "What changes when your player is a library used by several Fox apps: a
 order: 17
 stage: 5
 track: Fox
-minutes: 21
+minutes: 23
 topics:
   - "Why an SDK Is Different"
   - "Architecture: Core Plus Wrappers"
@@ -91,6 +91,41 @@ arrow ctx w2 from=l to=r
 - **Error handling is a chain of responsibility:** each handler can recover, transform or pass an error on.
 - The **ads library is a separate SDK**; the ads wrapper injects an `AdsFetcher` and a `UIController`; event tracking sets up an `adsEventTracker` and a `QOSEventTracker`.
 
+**What "wrapper" means in code.** Tubi's actual classes aren't public, but the pattern is the classic *decorator*, and a minimal sketch makes it concrete:
+
+```kotlin
+interface PlayerHandler {
+    fun load(request: PlaybackRequest)
+    fun onError(error: PlaybackException): Boolean   // true = handled
+    fun release()
+}
+
+// The core: the only class that touches ExoPlayer
+class CorePlayerHandler(private val player: ExoPlayer) : PlayerHandler {
+    override fun load(request: PlaybackRequest) { player.setMediaItem(request.toMediaItem()); player.prepare() }
+    override fun onError(error: PlaybackException) = false
+    override fun release() = player.release()
+}
+
+// A wrapper: implements the same interface, delegates everything, adds one feature
+class QosTrackingWrapper(
+    private val inner: PlayerHandler,
+    private val qos: QosTracker,
+) : PlayerHandler by inner {                          // Kotlin's "by" forwards every call to inner…
+    override fun load(request: PlaybackRequest) {     // …except the ones it overrides
+        qos.sessionStart(request.contentId)
+        inner.load(request)
+    }
+    override fun release() { qos.sessionEnd(); inner.release() }
+}
+
+// The app (or a per-app config) decides which features exist, in which order
+val handler: PlayerHandler =
+    ErrorHandlingWrapper(QosTrackingWrapper(AdsWrapper(CorePlayerHandler(exoPlayer), adsSdk), qos))
+```
+
+Each wrapper is small, testable on its own with a fake `inner`, and removable without touching the others. FOX News could build the same chain without `AdsWrapper`; a test can build `QosTrackingWrapper(FakeHandler())` and check its events. The `PlayerContext` idea solves the one thing this sketch doesn't: how wrappers share state (say, "an ad is playing") without holding references to each other. Like `CoroutineContext`, it's a small map from typed keys to values that every wrapper can read.
+
 Why it works for an SDK: features can be **added, removed or flagged per app** (FOX News may not need the same ads stack as Tubi) and tested in isolation.
 
 ## Designing the Public API
@@ -130,7 +165,7 @@ Principles:
 
 ## Versioning and Compatibility
 - **Semantic versioning:** MAJOR for breaking API changes, MINOR for features, PATCH for fixes.
-- **Deprecate, then remove:** `@Deprecated(message, ReplaceWith(…))` for at least one minor cycle.
+- **Deprecate, then remove:** `@Deprecated(message, ReplaceWith(…))` for at least one minor cycle. For example, starting from **2.3.0**: fixing a caption-timing bug ships as **2.3.1** (apps can upgrade blindly); adding `goLive()` ships as **2.4.0** (nothing existing changes); deprecating `setCaptionLanguage()` in favour of `selectTrack(…)` also happens in a minor release, say **2.5.0**, with a warning; actually deleting it waits for **3.0.0**, which tells every app team "read the migration guide before upgrading".
 - **Guard binary compatibility** automatically: Kotlin's binary-compatibility-validator dumps the public API to a file and fails CI if it changes unexpectedly. Kotlin "explicit API mode" forces you to declare visibility.
 - **Pin and align Media3** inside the SDK; expose it as `implementation`, not `api`, so apps don't depend on it accidentally.
 - **Publish** to an internal Maven repository with release notes and a migration guide.

@@ -4,7 +4,7 @@ tagline: "FOX One's features mapped to player work, what isn't public, the quest
 order: 18
 stage: 5
 track: Fox
-minutes: 19
+minutes: 21
 topics:
   - "FOX One Features as Engineering Work"
   - "FOX One in Detail"
@@ -225,6 +225,26 @@ The "done when" bar from the Fox track. If you can do all of these without notes
 - Find an ANR in a Perfetto trace and a leaked decoder with `dumpsys media.resource_manager`
 
 </div>
+
+**Where each answer lives.** If an item above isn't automatic yet, this is the section to reread:
+
+| Checklist item | Go back to |
+|---|---|
+| Which rendition on 3 Mbps | Ch. 3, *How ExoPlayer's ABR Decides* (and its worked example) |
+| The 18 steps to a frame | Ch. 4, *The Playback Sequence, Step by Step*; Ch. 1, *What happens in the first second* |
+| `STATE_*`, `playWhenReady` vs `isPlaying` | Ch. 5, *The Four Player States* and *A normal session, as the listener sees it* |
+| SurfaceView or TextureView | Ch. 6, *Choosing a Video Sink* |
+| OOM on a 96 MB stick | Ch. 7, *Fixing OutOfMemoryError* and the Fire TV worked example |
+| Network drop on live | Ch. 15, the airplane-mode walkthrough; Ch. 8, *Falling Behind the Live Window* |
+| CSAI vs SSAI vs SGAI | Ch. 9, *Three Ways to Insert an Ad* and *What the player actually receives* |
+| Widevine flow, second DRM player | Ch. 10, *The DRM Workflow* and *Secure Decoders Are Scarce* |
+| Captions | Ch. 11, *Caption Formats*, *Honouring the User's Caption Style*, *Caption Menus and Defaults* |
+| D-pad-only TV screen | Ch. 13, *D-pad Focus and Compose for TV* and *Remote Keys and the Player* |
+| Rebuffer ratio | Ch. 14, *Quality of Experience in Numbers* and *Reading a Playback Session* |
+| Retry policy without a herd | Ch. 15, *Retries Without a Thundering Herd* |
+| ANR in Perfetto, leaked decoder | Ch. 16, *ANRs in Media Apps*; Ch. 5, *Finding Leaks* |
+
+**A model answer for the first item**, to show the level of detail to aim for: "With a 3 Mbps estimate, ExoPlayer budgets 70%, so 2.1 Mbps. It filters out variants the device can't decode, then picks the highest `BANDWIDTH` at or under 2.1 Mbps, which in the Ch. 3 playlist is the 1.8 Mbps 540p variant. It uses the peak `BANDWIDTH`, not `AVERAGE-BANDWIDTH`, and it won't move up to 720p later until the estimate supports it *and* at least 10 s is buffered."
 
 > [!TIP]
 > Keep the [glossary](/learn/fox/glossary) open during your first weeks: streaming teams speak in acronyms (ABR, CMAF, SCTE-35, EBVS, CDM, PSSH…).

@@ -4,7 +4,7 @@ tagline: "What startup time, rebuffer ratio and EBVS really measure, how to comp
 order: 14
 stage: 5
 track: Beyond the course
-minutes: 23
+minutes: 24
 topics:
   - "Quality of Experience in Numbers"
   - "Reading a Playback Session"
@@ -84,6 +84,18 @@ Fox's Staff player postings name **video QoE metrics** and the analytics platfor
 | **Live latency** | Wall clock − playback time | ~1 s ahead of OTA |
 
 Two rules: **define precisely** (exclude post-seek buffering from rebuffers; exclude ad time from content bitrate) and **aggregate correctly** (sum the times across sessions, then divide; don't average per-session ratios).
+
+**Why "sum, then divide" matters, with two sessions:**
+
+| Session | Play time | Rebuffer time | Its own rebuffer ratio |
+|---|---|---|---|
+| A: a full episode on good Wi-Fi | 600 s | 0 s | 0% |
+| B: someone gives up on a train | 60 s | 30 s | 33.3% |
+
+- **Averaging the ratios:** (0% + 33.3%) ÷ 2 = **16.7%**. This says one sixth of all watching was spent staring at a spinner, which is far from true.
+- **Summing, then dividing:** 30 s ÷ (660 s + 30 s) = **4.3%**. Of all the time viewers wanted to watch, 4.3% was spent waiting.
+
+Both numbers are "correct arithmetic", but only the second describes the audience. Averaging per session gives a short, bad session the same weight as a long, good one, so a handful of failed starts can make a stable release look like a disaster. `PlaybackStats.merge(…)` sums for you, which is one reason to use it rather than averaging the values you get from each session.
 
 ## Reading a Playback Session
 Step through a single session and watch which bucket each second lands in:

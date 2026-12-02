@@ -4,7 +4,7 @@ tagline: "Build quality, audio and caption menus from the Tracks API, size buffe
 order: 7
 stage: 2
 track: Course + beyond
-minutes: 27
+minutes: 33
 topics:
   - "The Tracks API"
   - "TrackSelectionParameters"
@@ -75,6 +75,22 @@ arrow g1 mtg from=r to=l fs=14 mx=400
 - Each track index has a **`Format`** (`width`, `height`, `bitrate`, `codecs`, `language`, `label`, `roleFlags`), **`isTrackSupported(i)`** (can this device decode it?) and **`isTrackSelected(i)`**.
 - **`group.mediaTrackGroup`** is the underlying `TrackGroup`, needed to build overrides.
 - Group-level helpers: `group.isSelected` (any track in it chosen), `group.isSupported` (any track playable), `group.isAdaptiveSupported`.
+
+**What it looks like for a real stream.** For the HLS multivariant playlist in Ch. 3 (five video variants, English and Spanish audio, English CEA-608 captions), on a 1080p phone without HEVC Main10 support, `player.currentTracks` would contain roughly:
+
+```text
+Group 0  VIDEO  (adaptive)
+   [0] 640x360    avc1.4d401e   0.8 Mbps  supported  selected
+   [1] 960x540    avc1.4d401f   1.8 Mbps  supported  selected
+   [2] 1280x720   avc1.4d401f   3.0 Mbps  supported  selected
+   [3] 1920x1080  avc1.64002a   6.0 Mbps  supported  selected
+   [4] 3840x2160  hvc1.2.4.L153 16 Mbps   NOT supported
+Group 1  AUDIO  en  mp4a.40.2  stereo    supported  selected
+Group 2  AUDIO  es  mp4a.40.2  stereo    supported
+Group 3  TEXT   en  CEA-608 (CC1)        supported
+```
+
+Read it like this: in group 0, *four* tracks are "selected" because ABR is allowed to move between them; only one is actually playing at any moment. Track 4 is listed but unsupported, so ABR will never pick it and your menu should hide it. Only one audio group is selected (English, from the device language), and the caption group isn't selected because captions are off by default. Every menu you build is a view of this structure.
 
 **How tracks are grouped** (Google's rules):
 - Tracks in one group present **the same content** in different formats. A main video feed in five bitrates and an alternate camera angle in two bitrates are **two** video groups (5 + 2 tracks). That's exactly how a multi-angle sports feed would appear.
@@ -175,6 +191,17 @@ val loadControl = DefaultLoadControl.Builder()
 val player = ExoPlayer.Builder(context).setLoadControl(loadControl).build()
 ```
 
+**Watching the buffer rules work.** With the defaults (min 50 s, max 50 s, start at 1 s, resume after a stall at 2 s), a VOD session runs like this:
+
+1. `prepare()`: the buffer is empty; the player loads continuously.
+2. At **1 s buffered**, it has enough to start (`bufferForPlaybackMs`) and moves to `STATE_READY`; with `play()` already called, the picture starts moving. Loading continues in the background.
+3. Loading keeps going while the buffer is under 50 s. As each segment arrives, the buffer grows faster than playback drains it (on a good network).
+4. At **50 s buffered** (`maxBufferMs`), loading **pauses**. Nothing is downloaded while the viewer watches.
+5. As playback eats into it, the buffer drops below 50 s (`minBufferMs`) and loading **resumes**, one segment at a time. Because min and max are equal, the player tops up in small steps and the buffer hovers just under 50 s.
+6. If the network dies, the buffer drains. At 0 s the player enters `STATE_BUFFERING` (a rebuffer). It now waits for **2 s** (`bufferForPlaybackAfterRebufferMs`) before resuming, a bit more cautious than at start-up, so it doesn't stall again a moment later.
+
+If you set min lower than max (say 15 s and 50 s), step 5 changes: the player stops at 50 s and doesn't load again until the buffer falls all the way to 15 s, then downloads a burst back up to 50 s. That "bursty" pattern saves battery on some radios (fewer wake-ups) but means longer periods with the network idle.
+
 The trade-offs Fox cares about: a **smaller `bufferForPlaybackMs`** means faster startup (toward Fox's ~1 s) but more early rebuffers; a **bigger max buffer** survives network dips (fewer rebuffers) but costs memory and, for live, doesn't help much because you can't buffer beyond the live edge (Ch. 8).
 
 > [!COURSE]
@@ -260,6 +287,14 @@ The course's rule of thumb:
 The "≪" matters: as usage approaches the limit, the runtime **garbage-collects constantly**, and GC pauses all Java threads, including the playback thread, so you get **dropped frames even with a SurfaceView**. Then you get `OutOfMemoryError`.
 
 <div class="fx-box" data-fx="memory"><p class="fx-title">Will it fit? Heap calculator</p></div>
+
+**Worked example: the Fire TV Stick 3rd gen.** Heap cap 128 MB. Suppose the app (UI, images, ads SDK, analytics) already uses about 60 MB.
+
+- **1080p at 6 Mbps with a 50 s buffer:** 6 Mbit/s × 50 s = 300 Mbit = **37.5 MB**, plus audio (128 kbit/s × 50 s ≈ 0.8 MB), plus a segment or two in flight (6 Mbit/s × 6 s ≈ 4.5 MB each). Total player memory ≈ 45 MB, so the app sits around 105 MB of a 128 MB cap: technically under, but close enough that the garbage collector runs constantly and frames drop.
+- **Same stream, 15 s buffer:** 6 × 15 = 90 Mbit ≈ 11 MB, plus in-flight ≈ 16 MB. App ≈ 76 MB: comfortable.
+- **4K at 16 Mbps, 50 s:** 16 × 50 = 800 Mbit = **100 MB** for the buffer alone. Impossible on this device, and a 4K stick with a 192 MB cap would still struggle.
+
+That's the reason TV SDKs choose buffer size by device class rather than one number for everyone.
 
 ## How Android Manages App Memory
 Background you need when a Fire TV bug report says "app restarts randomly":

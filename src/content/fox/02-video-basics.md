@@ -4,7 +4,7 @@ tagline: "Why video needs compression, how H.264, HEVC and AV1 squeeze it, and w
 order: 2
 stage: 1
 track: Course + beyond
-minutes: 27
+minutes: 34
 topics:
   - "Why Compression Is Everything"
   - "Spatial and Temporal Redundancy"
@@ -103,6 +103,8 @@ Why this matters for a player:
 
 - **Seeks and ABR switches land on keyframes.** HLS and DASH segments start with an I-frame, so switching renditions at a segment boundary is seamless.
 - **Decode order ≠ display order.** With B-frames, the decoder needs the later P-frame first. ExoPlayer feeds MediaCodec in decode order with presentation timestamps; MediaCodec returns frames in display order.
+
+  A concrete case: you *watch* frames in the order I1 B2 B3 P4, but B2 and B3 are built from both I1 and P4, so P4 must be decoded before them. The file therefore stores them as **I1 P4 B2 B3** (decode order), each tagged with a **presentation timestamp** (PTS) saying when it should appear. The decoder works through them in file order, and the timestamps put them back into watching order. This is why a stream's timestamps sometimes look "out of order" in `ffprobe` output: that's normal, not corruption.
 - **Ad breaks on a non-keyframe** cause trouble. Tubi saw a brief rebuffer when an ad cue point fell mid-GOP, still unsolved upstream at the time <span class="ev ev--c">Confirmed</span>. Encoders conditioned for SSAI insert keyframes at ad boundaries (Ch. 9).
 
 ## The Codecs Fox Uses
@@ -146,6 +148,17 @@ A codec is a big toolbox, and not every device can use every tool. **Profiles** 
 
 Read `avc1.PPCCLL` as hex: profile (PP), constraint flags (CC), level (LL ÷ 10). The level caps resolution × frame rate × bitrate the decoder must handle.
 
+**Worked example: decoding `avc1.64002a` by hand.**
+
+1. `avc1` → H.264.
+2. `64` → hex 64 = decimal 100 = **High** profile (66 = Baseline, 77 = Main, 100 = High).
+3. `00` → constraint flags: none set, so no promise of fitting a simpler profile.
+4. `2a` → hex 2A = decimal 42 → divide by 10 → **Level 4.2**, enough for 1080p at 60 fps.
+
+So this track says: "you need a High-profile H.264 decoder that can do Level 4.2". A device whose decoder stops at Main profile must skip it. Compare `avc1.42c01e`: 42 → 66 → Baseline, `c0` sets the "also fits Constrained Baseline" flags, 1e → 30 → Level 3.0 (about 720×480 at 30 fps): something any device can play.
+
+HEVC strings follow a different pattern, for example `hvc1.2.4.L153.B0`: `2` is the profile (**Main 10**, needed for HDR), `L153` is the level times 30 (153 ÷ 30 = **Level 5.1**, 4K at 60 fps), and the rest are flags. AV1 strings look like `av01.0.08M.10`: profile 0 (Main), level index 08 (**Level 4.0**, up to 1080p), tier M (main), **10-bit**. You don't need to memorise these; you need to know that every number in the string is a requirement the device's decoder must meet.
+
 <figure class="fx-fig"><img src="/learn/fox/img/tears-of-steel-tracks.webp" alt="Table of four H.264 tracks in Tears of Steel: avc1.42c01e Baseline level 3, avc1.4d401f Main 3.1, avc1.4d4028 Main 4, avc1.64002a High 4.2" loading="lazy" decoding="async" /><figcaption><b>The same four tracks as the course shows them: the codec string on the left decodes to the profile and level on the right.</b> Slide from the Udemy course <i>Android Media Playback with Media3 ExoPlayer</i>.</figcaption></figure>
 
 > [!COURSE]
@@ -182,6 +195,21 @@ You won't run the encoders at Fox, but every player problem eventually leads bac
 | **Ladder** | The set of renditions (e.g. 360p 0.8 Mbps … 2160p 16 Mbps) | ABR picks rungs; too few rungs = big quality jumps, too many = wasted CDN cache |
 | **Transcoding** | Re-encoding to other resolutions/bitrates/codecs | Done once per rendition, upstream |
 | **Packaging** | Cutting encoded streams into segments + writing manifests + encrypting | Done by MediaPackage/Shaka Packager/Bento4; produces what the player reads |
+
+**Worked example: a ladder and how the player reads it.** A typical live sports ladder might look like this (illustrative numbers, not Fox's):
+
+| Rung | Resolution | Frame rate | Peak bitrate (`BANDWIDTH`) | Average (`AVERAGE-BANDWIDTH`) | Who gets it |
+|---|---|---|---|---|---|
+| 1 | 416×234 | 30 | 400 kbps | 300 kbps | Very weak mobile signal |
+| 2 | 640×360 | 30 | 1.0 Mbps | 0.8 Mbps | Weak mobile |
+| 3 | 960×540 | 60 | 2.5 Mbps | 2.0 Mbps | Average mobile |
+| 4 | 1280×720 | 60 | 4.5 Mbps | 3.6 Mbps | Good Wi-Fi on a phone |
+| 5 | 1920×1080 | 60 | 7.5 Mbps | 6.0 Mbps | TVs, fast Wi-Fi |
+| 6 | 3840×2160 HEVC | 60 | 16 Mbps | 12 Mbps | 4K TVs with HEVC and fast broadband |
+
+Read it the way ABR does: if the player measures about 5 Mbps of bandwidth, it can't safely sustain rung 5's *peak* of 7.5 Mbps, so it chooses rung 4. A rung's resolution also has to fit the screen: rung 6 on a phone wastes bandwidth because the screen can't show the extra pixels (ExoPlayer's default track selector caps to the viewport size; Ch. 7).
+
+How segments and GOPs fit together: with **6-second segments and a 2-second GOP**, every segment holds exactly three GOPs and starts with a keyframe. That's what lets the player switch from rung 3 to rung 4 between any two segments without a glitch: the first frame of the new segment is a complete picture, so it doesn't need anything from the old rendition.
 
 **Per-title and per-event encoding:** instead of one ladder for everything, encoders choose rungs per content (a static news desk needs far fewer bits than a football pan). Tubi describes a transcoding layer built on FFmpeg with stages for analysis, encoding and packaging for every DRM scheme <span class="ev ev--c">Confirmed</span>.
 
@@ -245,6 +273,13 @@ arrow rend mc
 caption "ExoPlayer's job ends at queueing compressed samples into MediaCodec; the hardware does the decoding."
 ```
 
+**What's actually inside an fMP4 stream.** MP4 files are made of nested labelled blocks called **boxes** (four-letter names). A fragmented MP4 stream splits them into two kinds of file:
+
+- **Initialization segment** (often `init.mp4`), downloaded once per rendition: `ftyp` (file type) and `moov` (the track descriptions: codec, resolution, timescale and, for DRM, a `pssh` box naming the DRM system). It contains no video at all.
+- **Media segments** (`seg-1.m4s`, `seg-2.m4s`…), one per few seconds: each is a `moof` (a small index: which samples, how big, what timestamps) followed by `mdat` (the compressed samples themselves).
+
+A media segment is unreadable without its init segment, the same way a chapter is unreadable without knowing the book's language. When a stream plays audio but no video, or fails with a parsing error right at the start, the init segment is the first thing to check. **CMAF** (Common Media Application Format) is a standard flavour of fMP4 that both HLS and DASH accept, so a service can store one copy of the segments and write two manifests that point at them.
+
 ExoPlayer picks an extractor per format (`FragmentedMp4Extractor`, `TsExtractor`, `Mp4Extractor`, `MatroskaExtractor`…). Extractors output **samples** (compressed frames with timestamps and flags like "keyframe") and a **`Format`** per track (MIME type, codecs, width, height, frame rate, language, DRM info).
 
 > [!TRY]
@@ -273,6 +308,9 @@ arrow er un "reset()" r
 ```
 
 **Buffer flow.** The decoder owns a small pool of input and output buffers. The renderer repeatedly:
+
+In plain words: picture a kitchen with a small number of trays. The renderer takes an empty tray (input buffer), puts one compressed frame on it and slides it into the kitchen (the hardware decoder). Some time later, a finished dish (a decoded picture) comes out on an output tray. The renderer either serves it (renders it on screen at its timestamp) or throws it away (drops it, if it's already too late), and returns the tray. Because there are only a few trays, everything has to keep moving: if the renderer stops taking output, the decoder stops accepting input. The four calls below are exactly those tray movements.
+
 
 1. `dequeueInputBuffer(timeout)` → borrows an empty input buffer index (or `INFO_TRY_AGAIN_LATER`).
 2. Copies one compressed sample in and calls `queueInputBuffer(index, offset, size, presentationTimeUs, flags)` (`BUFFER_FLAG_END_OF_STREAM` on the last one). For DRM content it calls **`queueSecureInputBuffer(index, offset, cryptoInfo, …)`** instead, with a `MediaCodec.CryptoInfo` describing clear and encrypted sub-sample byte ranges, key ID, IV and mode (`CRYPTO_MODE_AES_CTR` for `cenc`, `CRYPTO_MODE_AES_CBC` with a pattern for `cbcs`).
@@ -313,6 +351,17 @@ Enable them with `DefaultRenderersFactory(context).setExtensionRendererMode(EXTE
 ## HDR, 4K and Audio Formats
 FOX One streams every 2026 World Cup match in 4K, and Super Bowl LIX was 1080p HDR upscaled to 4K <span class="ev ev--c">Confirmed</span>.
 
+> [!BASICS]
+> **What HDR actually changes.** Ordinary (SDR) video was designed for old TVs: about 100 nits of brightness and 8 bits per colour, i.e. 256 shades of each primary. Modern TVs can show 1,000 nits or more and far deeper colours. **HDR** (high dynamic range) video carries that extra range: bright highlights (stadium lights, sun on the pitch) and shadow detail at the same time.
+>
+> Three things make a stream HDR:
+>
+> - **10-bit samples** (1,024 shades per primary instead of 256), so smooth gradients like a sky don't show bands. That's why HDR needs a 10-bit decoder profile such as HEVC Main10.
+> - **A transfer function**, the curve that maps stored numbers to real brightness. **PQ** (used by HDR10 and Dolby Vision) maps to absolute brightness levels; **HLG** is designed so that an ordinary TV still shows a reasonable picture, which suits live broadcast.
+> - **Wide colour gamut** (BT.2020), a bigger range of colours than old BT.709.
+>
+> If any link in the chain is missing (decoder, `SurfaceView`, display, HDMI connection), the device either converts to SDR (tone mapping) or the colours look washed out.
+
 | Format | What it is | Android notes |
 |---|---|---|
 | **HDR10** | Static HDR metadata, PQ curve, 10-bit | Needs a 10-bit decoder (HEVC Main10, VP9 Profile 2, AV1 Main 10) and an HDR display or TV |
@@ -342,4 +391,13 @@ hevc.forEach { info ->
 ```
 
 > [!WARNING]
+**Reading the output.** On a typical 4K-capable TV the loop prints one line per HEVC decoder, something like:
+
+```text
+c2.vendor.hevc.decoder hw=true 4K60=true main10=true maxInstances=4
+c2.android.hevc.decoder hw=false 4K60=false main10=false maxInstances=32
+```
+
+The first line is the chip's hardware decoder: it can do 4K60 and HDR, but only a few at once. The second is Android's own software decoder (names starting `c2.android.` or `OMX.google.` are software): it can run many copies but can't keep up with 4K, and can never be used for protected content. If only the second kind exists for a codec, that device should be treated as unable to play the codec at high resolutions. ExoPlayer makes the same judgement when it marks tracks as supported or not.
+
 > `isHardwareAccelerated` and `maxSupportedInstances` need API 29+. Hardware decoders are a **shared, limited resource**: secure (DRM) decoders especially. Fire TV devices may allow only one secure H.264 instance system-wide. Ch. 10 shows how this bites when switching from DRM content to clear ads.
