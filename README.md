@@ -127,3 +127,12 @@ Every lesson page (Git, Kotlin, Fox) has an AI study helper. Select text and a s
 - It answers only questions about the guide's topic. For anything else, and when the daily limit is reached (20 per browser, plus a best-effort server cap), the helper isn't set up, or the network fails, it shows **Ask ChatGPT** / **Ask Claude** links with the question already filled in.
 - `npm run dev` doesn't run Vercel Functions, so locally the helper says it isn't switched on. Use `npx vercel dev` with a `.env.local` to try it end to end.
 - Front end: `src/scripts/ask/ask.js` and `src/styles/ask.css`, loaded by the three `[slug].astro` lesson pages.
+
+## Study notes
+
+Select text in any lesson and choose **Add to notes**, or press **Notes** (bottom right) to write one yourself. Answers from **Ask AI** can be saved too. Each note keeps its source: the guide, chapter number and title, and section, with a link that scrolls back to the passage and highlights it. Passages you've noted get a faint highlight in the lesson.
+
+- `/learn/notes` lists every note grouped by guide and chapter, with search, filters, a "New note" form (optionally linked to a chapter), Markdown download, copy as Markdown, print/PDF, and JSON backup and restore.
+- Notes are stored in the browser (`localStorage`, key `study-notes:v1`), so they don't sync between devices; use the backup file to move them.
+- Code: `src/scripts/notes/` (`store.js` data, `ui.js` cards and forms, `notes.js` lesson panel), `src/scripts/study-dock.js` (the bottom-right buttons), `src/styles/notes.css`, `src/pages/learn/notes.astro`.
+

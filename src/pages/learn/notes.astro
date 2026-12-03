@@ -1,0 +1,156 @@
+---
+// All study notes in one place: search, filter by guide, write notes, export and back up.
+// Notes live in the browser (localStorage); see src/scripts/notes/store.js.
+import Base from '../../layouts/Base.astro';
+import { chapters } from '../../lib/git-course';
+import { foxChapters } from '../../lib/fox-course';
+import { ktChapters } from '../../lib/kotlin-course';
+import '../../styles/ask.css';
+import '../../styles/notes.css';
+
+const toList = (base: string, list: { id: string; data: { title: string; order: number } }[]) =>
+  list.map((c) => ({ title: c.data.title, num: c.data.order, path: `${base}/${c.id}` }));
+const catalog = {
+  fox: toList('/learn/fox', await foxChapters()),
+  kotlin: toList('/learn/kotlin', await ktChapters()),
+  git: toList('/learn/git', await chapters()),
+};
+---
+<Base title="My Notes | Learn | Akshat Kacodia" description="Notes saved from the Kotlin, Git & GitHub and Fox Playback guides." active="learn">
+  <section class="nt-page">
+    <div class="container">
+      <header class="nt-page__head">
+        <div>
+          <h1 class="h1">My notes</h1>
+          <p>Everything you've saved from the guides, with a link back to where it came from. Notes are kept in this browser; download a backup to move them to another device.</p>
+        </div>
+        <button type="button" class="nt-btn nt-btn--primary" data-new><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New note</button>
+      </header>
+
+      <div class="nt-bar">
+        <label class="nt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" placeholder="Search your notes" aria-label="Search your notes" data-q /></label>
+        <div class="nt-menu">
+          <button type="button" class="nt-btn" data-nt-menu aria-haspopup="true" aria-expanded="false">Export and backup <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="nt-menu__list" role="menu" hidden data-nt-menu-list>
+            <button type="button" role="menuitem" data-act="md">Download as Markdown<small>A readable .md file, grouped by guide and chapter</small></button>
+            <button type="button" role="menuitem" data-act="copy">Copy all as Markdown<small>Paste into Notion, Obsidian, Google Docs…</small></button>
+            <button type="button" role="menuitem" data-act="print">Print or save as PDF</button>
+            <button type="button" role="menuitem" data-act="backup">Download backup<small>A .json file you can restore on any device</small></button>
+            <button type="button" role="menuitem" data-act="restore">Restore from backup…<small>Adds the notes in the file to the ones here</small></button>
+          </div>
+          <input type="file" accept=".json,application/json" hidden data-file />
+        </div>
+      </div>
+      <div class="nt-filters" role="group" aria-label="Filter by guide" data-filters></div>
+      <div data-compose></div>
+      <div data-out aria-live="polite"></div>
+    </div>
+  </section>
+
+  <script type="application/json" id="nt-catalog" set:html={JSON.stringify(catalog)} />
+  <script>
+    import * as store from '../../scripts/notes/store.js';
+    import { card, bindCards, composer, toast } from '../../scripts/notes/ui.js';
+
+    const catalog = JSON.parse(document.getElementById('nt-catalog')!.textContent || '{}');
+    const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const out = $('[data-out]'); const q = $('[data-q]') as HTMLInputElement; const filters = $('[data-filters]');
+    const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
+    let filter = 'all';
+    bindCards(out);
+
+    const matches = (n: any, term: string) => !term || [n.quote, n.text, n.question, n.chapter, n.section].join(' ').toLowerCase().includes(term);
+
+    function renderFilters(list: any[]) {
+      const opts: [string, string, number][] = [['all', 'All', list.length],
+        ...store.COURSE_ORDER.map((c) => [c, store.COURSES[c].name, list.filter((n) => n.course === c).length] as [string, string, number]),
+        ['own', 'My own notes', list.filter((n) => !store.COURSES[n.course]).length]];
+      filters.innerHTML = opts.filter(([k, , c]) => k === 'all' || c).map(([k, label, c]) =>
+        `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${esc(label)}<span>${c}</span></button>`).join('');
+    }
+
+    function render() {
+      const all = store.all();
+      renderFilters(all);
+      const term = q.value.trim().toLowerCase();
+      const list = all.filter((n) => matches(n, term) && (filter === 'all' || (filter === 'own' ? !store.COURSES[n.course] : n.course === filter)));
+      if (!all.length) {
+        out.innerHTML = `<div class="nt-empty"><p><strong>No notes yet.</strong></p><p>While reading a lesson, select any text and choose <em>Add to notes</em>, or press <em>Notes</em> at the bottom right to write your own. You can also save an AI answer from the <em>Ask AI</em> panel. Each note keeps the guide, chapter and section it came from.</p>
+          <ul><li><a href="/learn/fox">Fox Playback Academy</a></li><li><a href="/learn/kotlin">Kotlin Course</a></li><li><a href="/learn/git">Git &amp; GitHub Academy</a></li></ul></div>`;
+        return;
+      }
+      if (!list.length) { out.innerHTML = `<div class="nt-empty"><p><strong>No notes match "${esc(q.value)}".</strong></p><p>Try a shorter word, or clear the search.</p></div>`; return; }
+      const { courses, own } = store.grouped(list);
+      out.innerHTML = courses.map((g) => `
+        <section class="nt-group"><h2><a href="${store.COURSES[g.course].href}">${esc(g.name)}</a><small>${g.count} note${g.count === 1 ? '' : 's'}</small></h2>
+          ${g.chapters.map((ch) => `<div class="nt-chapter"><h3><a href="${esc(ch.path)}">${ch.chapterNum ? `Chapter ${ch.chapterNum} · ` : ''}${esc(ch.chapter)}</a></h3>
+            <div class="nt-list">${ch.notes.map((n) => card(n, { label: n.section || 'Open in the guide' })).join('')}</div></div>`).join('')}
+        </section>`).join('') +
+        (own.length ? `<section class="nt-group"><h2>My own notes<small>${own.length}</small></h2><div class="nt-list">${own.map((n) => card(n)).join('')}</div></section>` : '');
+    }
+
+    filters.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; filter = b.dataset.f!; render(); });
+    q.addEventListener('input', render);
+    store.onChange(render);
+    render();
+
+    // New note, optionally linked to a guide and chapter
+    const composeBox = $('[data-compose]');
+    $('[data-new]').addEventListener('click', () => {
+      composeBox.innerHTML = '';
+      const pick = document.createElement('div');
+      pick.className = 'nt-pick';
+      pick.innerHTML = `<span>Link to</span><select data-c aria-label="Guide"><option value="">No guide</option>${store.COURSE_ORDER.map((c) => `<option value="${c}">${esc(store.COURSES[c].name)}</option>`).join('')}</select><select data-ch aria-label="Chapter" hidden></select>`;
+      const cSel = pick.querySelector('[data-c]') as HTMLSelectElement; const chSel = pick.querySelector('[data-ch]') as HTMLSelectElement;
+      cSel.addEventListener('change', () => {
+        const chs = catalog[cSel.value] || [];
+        chSel.hidden = !chs.length;
+        chSel.innerHTML = chs.map((ch: any, i: number) => `<option value="${i}">${ch.num}. ${esc(ch.title)}</option>`).join('');
+      });
+      const form = composer({
+        kind: 'manual',
+        onDone: (note: any) => {
+          if (note && cSel.value) {
+            const ch = catalog[cSel.value][Number(chSel.value) || 0];
+            store.update(note.id, { course: cSel.value, chapter: ch.title, chapterNum: ch.num, path: ch.path });
+          }
+          composeBox.innerHTML = '';
+          if (note) toast('Saved to your notes.');
+        },
+      });
+      form.querySelector('.nt-btns')!.before(pick);
+      composeBox.append(form);
+    });
+
+    // Export menu
+    const menuBtn = $('[data-nt-menu]'); const menu = $('[data-nt-menu-list]'); const file = $('[data-file]') as HTMLInputElement;
+    const setMenu = (open: boolean) => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); if (open) (menu.querySelector('button') as HTMLElement).focus(); };
+    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+    document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.nt-menu')) setMenu(false); });
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setMenu(false); menuBtn.focus(); } });
+    const stamp = () => new Date().toISOString().slice(0, 10);
+    menu.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null; if (!b) return;
+      setMenu(false);
+      const list = store.all();
+      const act = b.dataset.act;
+      if (act === 'restore') { file.click(); return; }
+      if (!list.length && act !== 'print') { toast('There are no notes to export yet.'); return; }
+      if (act === 'md') store.download(`study-notes-${stamp()}.md`, store.toMarkdown(list), 'text/markdown');
+      if (act === 'backup') store.download(`study-notes-backup-${stamp()}.json`, store.backup(list), 'application/json');
+      if (act === 'print') print();
+      if (act === 'copy') {
+        try { await navigator.clipboard.writeText(store.toMarkdown(list)); toast(`Copied ${list.length} note${list.length === 1 ? '' : 's'} as Markdown.`); }
+        catch { toast("Couldn't copy here. Use Download as Markdown instead."); }
+      }
+    });
+    file.addEventListener('change', async () => {
+      const f = file.files?.[0]; file.value = '';
+      if (!f) return;
+      try {
+        const { added, updated } = store.importBackup(await f.text());
+        toast(added || updated ? `Restored: ${added} new, ${updated} updated.` : 'Nothing new in that backup.');
+      } catch (err: any) { toast(err?.message || "That file couldn't be read."); }
+    });
+  </script>
+</Base>

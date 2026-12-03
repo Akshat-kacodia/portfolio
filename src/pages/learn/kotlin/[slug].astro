@@ -5,6 +5,7 @@ import Icon from '../../../components/ui/Icon.astro';
 import { ktChapters, ktTopicsOf, KT_STAGES } from '../../../lib/kotlin-course';
 import '../../../styles/academy.css';
 import '../../../styles/ask.css';
+import '../../../styles/notes.css';
 
 export async function getStaticPaths() {
   const all = await ktChapters();
@@ -121,12 +122,13 @@ const runnable = ((entry.body || '').match(/class="kt-code"/g) || []).length;
 
   <script>
     import { initAsk } from '../../../scripts/ask/ask.js';
+    import { initNotes } from '../../../scripts/notes/notes.js';
     import { initLesson } from '../../../scripts/git/lesson.js';
     import { initOs } from '../../../scripts/git/os.js';
     import { initKotlin } from '../../../scripts/kotlin/kotlin.js';
     initOs();
     initLesson();
     initKotlin(document.querySelector('[data-prose]'));
-    initAsk({ course: 'kotlin' });
+    initAsk({ course: 'kotlin', notes: initNotes({ course: 'kotlin' }) });
   </script>
 </Base>

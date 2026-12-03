@@ -7,6 +7,7 @@ import { slug as termSlug } from 'github-slugger';
 import { foxChapters, foxTopicsOf, STAGES, BASE } from '../../../lib/fox-course';
 import '../../../styles/academy.css';
 import '../../../styles/ask.css';
+import '../../../styles/notes.css';
 import '../../../styles/fox.css';
 
 export async function getStaticPaths() {
@@ -134,8 +135,9 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
   <script is:inline type="application/json" id="fox-terms" set:html={JSON.stringify(termData).replace(/</g, '\\u003c')} />
   <script>
     import { initAsk } from '../../../scripts/ask/ask.js';
+    import { initNotes } from '../../../scripts/notes/notes.js';
     import { initFoxLesson } from '../../../scripts/fox/lesson.js';
     initFoxLesson();
-    initAsk({ course: 'fox' });
+    initAsk({ course: 'fox', notes: initNotes({ course: 'fox' }) });
   </script>
 </Base>

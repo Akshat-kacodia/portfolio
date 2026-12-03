@@ -25,13 +25,13 @@ export function buildPrompt({ course, chapter, section, text, selection }) {
     `The learner is reading the chapter "${chapter}"${section ? `, section "${section}"` : ''}.`,
     'Explain like a patient senior engineer talking to a beginner: plain words first, then the technical term, then a short concrete example if it helps.',
     'Use the chapter text below as your main source and stay consistent with it. If the guide is silent on something, you may use general knowledge of the topic, and say so.',
-    'Keep answers short: usually under 200 words. Use Markdown: short paragraphs, **bold** for key terms, bullet lists, and fenced code blocks for code.',
+    'When the learner\'s message quotes a passage they selected, answer about THAT passage. Earlier messages are background only; don\'t drift back to their topic.',
+    'Keep answers short: aim for 80–180 words unless the learner asks for more. Use Markdown: short paragraphs, **bold** for key terms, bullet lists, fenced code blocks for code, and a table only when comparing three or more items.',
     `If the question is not about this guide's subject, needs live or very recent information (prices, news, release dates after your knowledge), is about the learner's own private code or company systems, or asks for long work such as a whole app, reply with exactly ${OUT} and nothing else.`,
     'Never invent API names. If you are unsure, say what you are unsure about.',
     '',
     '--- Chapter text (may be partial) ---',
     clip(text, MAX.text),
-    selection ? `\n--- The learner selected this passage ---\n${clip(selection, MAX.selection)}` : '',
   ].join('\n');
   return system;
 }
@@ -141,7 +141,10 @@ export async function answer(body, env, fetchImpl = fetch) {
     selection: body.selection,
   };
   try {
-    const req = { system: buildPrompt(ctx), history: turns(body.history), question: body.question.trim() };
+    const sel = clip(body.selection, MAX.selection).trim();
+    const q = body.question.trim();
+    const question = sel ? `I selected this passage from the guide:\n\"\"\"\n${sel}\n\"\"\"\n\n${q}` : q;
+    const req = { system: buildPrompt(ctx), history: turns(body.history), question };
     let out = null;
     for (const provider of providers) {
       out = await provider(req, env, fetchImpl).catch(() => ({ error: 'unavailable' }));

@@ -19,45 +19,9 @@ function bump() {
   try { localStorage.setItem(KEY, JSON.stringify({ day: today(), n: usage() + 1 })); } catch {}
 }
 
-// Small, safe Markdown: code fences, inline code, bold, italics, links, lists, paragraphs.
-function inline(s) {
-  return esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-}
-export function md(src) {
-  const out = [];
-  const parts = String(src).split(/```/);
-  parts.forEach((part, i) => {
-    if (i % 2) {
-      const nl = part.indexOf('\n');
-      const lang = nl > -1 ? part.slice(0, nl).trim() : '';
-      const code = nl > -1 ? part.slice(nl + 1) : part;
-      out.push(`<pre class="ask-code"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(code.replace(/\n$/, ''))}</code></pre>`);
-      return;
-    }
-    let list = null; let para = [];
-    const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
-    const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((x) => `<li>${inline(x)}</li>`).join('')}</${list.tag}>`); list = null; } };
-    for (const raw of part.split('\n')) {
-      const line = raw.trim();
-      const ul = line.match(/^[-*•]\s+(.*)/); const ol = line.match(/^\d+[.)]\s+(.*)/); const h = line.match(/^#{1,6}\s+(.*)/);
-      if (!line) { flushPara(); flushList(); }
-      else if (ul || ol) {
-        flushPara();
-        const tag = ul ? 'ul' : 'ol';
-        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
-        list.items.push((ul || ol)[1]);
-      } else if (h) { flushPara(); flushList(); out.push(`<p class="ask-h">${inline(h[1])}</p>`); }
-      else if (list && /^\s{2,}/.test(raw)) list.items[list.items.length - 1] += ' ' + line;
-      else { flushList(); para.push(line); }
-    }
-    flushPara(); flushList();
-  });
-  return out.join('');
-}
+export { md } from './md.js';
+import { md } from './md.js';
+import { dock, panelOpened, panelClosed, onOtherPanel } from '../study-dock.js';
 
 export function fallbackPrompt({ course, chapter, selection, question }) {
   let sel = selection ? selection.replace(/\s+/g, ' ').trim() : '';
@@ -69,7 +33,7 @@ export function fallbackPrompt({ course, chapter, selection, question }) {
   ].filter(Boolean).join('\n\n');
 }
 
-export function initAsk({ course }) {
+export function initAsk({ course, notes = null }) {
   const prose = document.querySelector('[data-prose]');
   if (!prose || document.querySelector('.ask-panel')) return;
   const chapter = (document.querySelector('article h1')?.textContent || document.title).trim();
@@ -107,7 +71,8 @@ export function initAsk({ course }) {
   pop.hidden = true;
   pop.innerHTML = `
     <button type="button" data-a="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button>
-    <button type="button" data-a="ask" class="is-ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Ask AI</span></button>`;
+    <button type="button" data-a="ask" class="is-ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Ask AI</span></button>${notes ? `
+    <button type="button" data-a="note" class="is-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M9 13h6M12 10v6"/></svg><span>Add to notes</span></button>` : ''}`;
   document.body.append(pop);
   let picked = null; // { text, node }
 
@@ -161,19 +126,20 @@ export function initAsk({ course }) {
   pop.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !picked) return;
     if (b.dataset.a === 'copy') copy(picked.text, b.querySelector('span'));
+    else if (b.dataset.a === 'note') { const p = picked; hidePop(); getSelection().removeAllRanges(); notes.fromSelection(p); }
     else { const p = picked; hidePop(); getSelection().removeAllRanges(); open({ selection: p.text, heading: sectionFor(p.node) }); }
   });
 
   // ---------- panel ----------
   const launcher = document.createElement('button');
   launcher.type = 'button';
-  launcher.className = 'ask-fab';
+  launcher.className = 'ask-fab study-fab';
   launcher.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Ask AI</span>`;
   launcher.setAttribute('aria-label', 'Ask AI about this chapter');
-  document.body.append(launcher);
+  dock().append(launcher);
 
   const panel = document.createElement('section');
-  panel.className = 'ask-panel';
+  panel.className = 'ask-panel study-panel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Ask AI about this chapter');
   panel.hidden = true;
@@ -218,15 +184,16 @@ export function initAsk({ course }) {
     ctx.heading = heading || sectionAtViewport();
     setQuote(selection);
     updateLeft(); empty();
-    panel.hidden = false; document.documentElement.classList.add('ask-open');
+    panel.hidden = false; panelOpened('ask');
     requestAnimationFrame(() => panel.classList.add('is-open'));
     setTimeout(() => input.focus(), 60);
   }
-  function close() {
-    panel.classList.remove('is-open'); document.documentElement.classList.remove('ask-open');
+  function close(quiet) {
+    panel.classList.remove('is-open'); panelClosed();
     setTimeout(() => { if (!panel.classList.contains('is-open')) panel.hidden = true; }, 260);
-    launcher.focus({ preventScroll: true });
+    if (quiet !== true) launcher.focus({ preventScroll: true });
   }
+  onOtherPanel('ask', () => { if (panel.classList.contains('is-open')) close(true); });
   launcher.addEventListener('click', () => (panel.hidden ? open() : close()));
   $('[data-close]').addEventListener('click', close);
   $('[data-unquote]').addEventListener('click', () => { setQuote(''); input.focus(); });
@@ -290,7 +257,16 @@ export function initAsk({ course }) {
     busy = false; $('[data-send]').disabled = false;
     if (res) {
       bump(); updateLeft();
-      bubble('is-bot', md(res));
+      const a = bubble('is-bot', md(res) + (notes ? '<div class="ask-actions"><button type="button" data-save-note>Save to notes</button></div>' : ''));
+      if (notes) {
+        const asked = { question, selection, heading: ctx.heading };
+        a.querySelector('[data-save-note]').addEventListener('click', (ev) => {
+          const saved = notes.saveAnswer({ ...asked, answer: res });
+          if (saved) { ev.currentTarget.textContent = 'Saved to notes'; ev.currentTarget.disabled = true; }
+        });
+      }
+      const asked = a.previousElementSibling;   // show the answer from its start, with the question above it
+      log.scrollTop = Math.max(0, (asked || a).offsetTop - log.offsetTop - 8);
       history.push({ role: 'user', text: selection ? `About: "${selection.slice(0, 300)}"\n${question}` : question }, { role: 'assistant', text: res });
     } else {
       if (reason === 'out_of_scope') { bump(); updateLeft(); }
